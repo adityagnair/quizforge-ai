@@ -1,0 +1,56 @@
+# Quiz Studio — Project Report
+
+## 1. Problem statement
+
+Faculty need a repeatable way to prepare short multiple-choice revision quizzes. Quiz Studio accepts a subject, topic, difficulty, and size; validates generated records; lets a student submit answers; and saves the quiz and attempt for later review.
+
+## 2. Features implemented
+
+- Streamlit interface with quiz creation, quiz-taking, scoring, and attempt review.
+- Easy/Medium difficulty and quiz sizes from 5 through 10 questions.
+- Pydantic validation for question text, four A–D options, correct option, and explanation.
+- Offline mock mode and optional OpenAI-compatible API mode configured by environment variables.
+- SQLite persistence for quizzes, questions, and student attempts.
+- Sample-data script for Python basics, SQL fundamentals, Data Structures, Operating Systems, and LLM Fundamentals at both difficulty levels.
+- Input validation, missing API key handling, generation error display, and empty-history states.
+
+## 3. Application architecture and workflow
+
+`app.py` contains the Streamlit presentation layer, the Pydantic response schema, generation adapters, and SQLite operations. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
+
+## 4. Database design
+
+`quizzes` stores subject, topic, difficulty, and timestamp. `questions` stores the question, four options, answer key, and explanation, linked to its quiz with a foreign key. `attempts` stores sample student name, selected answer JSON, correct/total counts, percentage, and submission time. The assessment-required two tables are present; `attempts` supports the save-and-review feature.
+
+Run `python seed_samples.py` to create five sample quizzes per difficulty pair (10 total), 50 question records, and one fictional sample attempt for review. The script skips existing sample subject/difficulty pairs and the demo attempt on later runs.
+
+## 5. Screenshots
+
+Capture the running application after setup to document these states:
+
+1. Quiz Studio open in the browser.
+2. A generated quiz preview showing the structured question JSON.
+3. A completed quiz showing score and percentage.
+4. Attempts & review showing saved attempt rows and explanations.
+5. Validation feedback after submitting empty subject/topic fields.
+
+The app was started locally and the UI flow was exercised with Streamlit's in-process runner. The computer browser could not reach the local port in this environment, so image captures could not be saved here. Capture these screens during evaluator setup; no fabricated screenshots are included.
+
+## 6. Prompts used
+
+See [PROMPTS.md](PROMPTS.md) for requirement, schema, implementation, and validation prompts.
+
+## 7. Testing performed
+
+`python -m unittest discover -s tests` passed (2 tests). Checks cover offline quiz generation/submission through Streamlit's UI runner and idempotent sample seeding (10 quizzes, 50 questions, one demo attempt, all five subjects and both difficulty levels). `python -m py_compile app.py seed_samples.py tests/test_app_workflow.py tests/test_sample_data.py` passed. The app was started with `python -m streamlit run app.py --server.headless true --server.port 8501`; external model mode was not exercised because it requires a configured API key.
+
+## 8. Limitations and improvements
+
+- Offline mock mode is a demonstration bank and does not create topic-specific questions dynamically.
+- AI quality depends on the configured provider; schema checks cannot guarantee factual correctness or a genuinely unambiguous answer.
+- The demo uses a student-entered name and is not intended for sensitive or real student records.
+- Future work could add per-question validation feedback, export, authentication, and an instructor-managed question bank.
+
+## 9. Learning outcomes
+
+The project demonstrates structured prompting, response validation, relational persistence, form validation, score calculation, error handling, environment-based secret configuration, and documentation of an AI-assisted workflow.
