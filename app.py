@@ -239,7 +239,7 @@ with tab_take:
                 answers: dict[str, str] = {}
                 for i, q in enumerate(questions, 1):
                     st.markdown(f"**{i}. {q['question_text']}**")
-                    answers[str(q["question_id"])] = st.radio(f"Answer {i}", ["A", "B", "C", "D"], format_func=lambda key, row=q: f"{key}. {row['option_' + key.lower()]}", key=f"q{chosen_id}_{q['question_id']}", horizontal=True, label_visibility="collapsed")
+                    answers[str(q["question_id"])] = st.radio(f"Answer {i}", ["A", "B", "C", "D"], format_func=lambda key, row=q: f"{key}. {row['option_' + key.lower()]}", key=f"q{chosen_id}_{q['question_id']}", label_visibility="collapsed")
                 submitted = st.form_submit_button("Submit answers", type="primary", width="stretch")
             if submitted:
                 name = student_name.strip()
