@@ -19,8 +19,13 @@ class AppWorkflowTests(unittest.TestCase):
             app.button[0].click().run(timeout=10)
             self.assertEqual(len(app.exception), 0)
             self.assertTrue(any("Created quiz" in message.value for message in app.success))
+            answer_radios = [answer for answer in app.radio if answer.label.startswith("Answer ")]
+            self.assertTrue(answer_radios)
+            self.assertTrue(all(answer.value is None for answer in answer_radios))
 
             app.text_input[2].set_value("Sample Student")
+            for answer in answer_radios:
+                answer.set_value("A")
             app.button[1].click().run(timeout=10)
             self.assertEqual(len(app.exception), 0)
             self.assertTrue(any("Submitted:" in message.value for message in app.success))
