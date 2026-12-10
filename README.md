@@ -1,10 +1,29 @@
-# Quiz Studio
+# QuizForge AI
 
-A small Streamlit app for generating, taking, scoring, and reviewing undergraduate revision quizzes. It stores quizzes, questions, and attempts in SQLite (`quiz_app.db`). Mock mode works offline and is labelled sample content. Optional AI mode uses an OpenAI-compatible chat completions endpoint and validates its JSON response with Pydantic.
+QuizForge AI is a Streamlit application for creating, taking, scoring, and reviewing multiple-choice quizzes. It validates generated quiz data with Pydantic and stores quizzes, questions, and attempts in SQLite.
 
-## Run locally
+## Features
 
-Requires Python 3.10+.
+- Generate 5–10 questions for a subject and topic at Easy or Medium difficulty.
+- Choose clearly labelled offline mock mode or an optional OpenAI-compatible chat completions API.
+- Validate question text, four non-empty options, the correct answer, explanation, and requested question count.
+- Take a quiz with no answer preselected, submit it, and see your score, percentage, and answer explanations.
+- Browse saved attempts and review the selected answers and explanations later.
+- Preload sample quizzes for Python basics, SQL fundamentals, Data Structures, Operating Systems, and LLM Fundamentals at both difficulty levels.
+
+## Requirements
+
+- Python 3.10 or newer
+- Git
+- A Python virtual environment
+- Streamlit, SQLite, and Pydantic (installed from `requirements.txt`)
+- Optional: an API key and endpoint for an OpenAI-compatible model provider
+
+SQLite is included with standard Python installations. The app creates `quiz_app.db` and its tables automatically on first launch.
+
+## Setup and run
+
+From the project directory, create and activate a virtual environment, install the requirements, and start Streamlit:
 
 ```powershell
 python -m venv .venv
@@ -13,46 +32,101 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-For GitHub submission, create an empty repository in your GitHub account, then connect and push this local repository:
+Open the local URL printed by Streamlit (usually `http://localhost:8501`). On Windows, if PowerShell blocks activation, use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal and activate the environment again.
 
-```powershell
-git remote add origin https://github.com/<your-account>/<your-repository>.git
-git branch -M main
-git push -u origin main
-```
+## Generate a quiz
 
-The remote URL is intentionally left as a placeholder because the target GitHub account and repository are not specified. The virtual environment and local SQLite database are ignored by Git.
+1. Open **Generate**.
+2. Enter a subject (for example, `Python basics`) and a specific topic (for example, `Loops and iteration`).
+3. Select **Easy** or **Medium**, choose 5–10 questions, and choose a question source.
+4. Select **Generate structured quiz**. The validated question preview is available in the expandable JSON preview, and the quiz is saved to SQLite.
+5. Open **Active Quiz**, select the quiz, enter a student name, answer the questions, and submit.
+6. Review scoring and explanations below the submitted quiz, or use **History** to reopen a saved attempt.
 
-The database and tables are created automatically the first time the app starts. Create a quiz, then open **Take a quiz** to submit an attempt. **Attempts & review** lists saved results and explanations.
+## Question sources
 
-To preload the assessment's five sample subjects at both difficulty levels and a fictional Sample Learner review attempt, run `python seed_samples.py` before launching the app. The seed script skips sample subject/difficulty pairs and the demo attempt when already present.
+### Mock mode (offline)
 
-## Optional AI mode
+Mock mode needs no network connection or API key and is labelled in the app. Its questions are generic demonstration prompts, not subject-specific teaching content. Use the sample-data script for subject-specific examples.
 
-Set secrets in the process environment; do not commit them:
+### AI mode (optional)
+
+Configure credentials in the environment before starting Streamlit. Do not put API keys in source files or commit them:
 
 ```powershell
 $env:OPENAI_API_KEY = "your-key"
 $env:OPENAI_MODEL = "gpt-4o-mini"
-# Optional, for a compatible provider:
+# Optional for an OpenAI-compatible provider:
 $env:OPENAI_BASE_URL = "https://your-provider.example/v1"
 streamlit run app.py
 ```
 
-Without an API key, use **Mock mode (offline)**. Mock questions are generic demonstration prompts, not subject-matter-specific claims.
+The API key is required for AI mode. `OPENAI_MODEL` defaults to `gpt-4o-mini`; `OPENAI_BASE_URL` is optional. The returned JSON is validated before it is saved. A valid schema does not guarantee factual accuracy, so review AI-generated questions before using them for assessment.
 
-## Data model
+## Load sample data
 
-- `quizzes`: subject, topic, difficulty, creation time.
-- `questions`: four options, correct option, and explanation for each quiz question.
-- `attempts`: sample student name, selected answers, score, percentage, and submission time.
+To create the assessment's sample set, stop the app if it is running and execute:
 
-The extra `attempts` table supports the required save and review workflow. `.gitignore` excludes the generated database, virtual environment, and secrets.
+```powershell
+python seed_samples.py
+```
 
-See [PROJECT_REPORT.md](PROJECT_REPORT.md) for the project report and evidence checklist.
+This creates 10 sample quizzes: five subjects at both Easy and Medium difficulty, with five questions per quiz (50 questions total). It also creates one fictional **Sample Learner** attempt so the review screen has an example. The script skips existing subject/difficulty pairs and avoids adding the demo attempt more than once. Restart Streamlit to see the samples.
 
-Run the automated checks with `python -m unittest discover -s tests`.
+Sample subjects:
 
-## Prompt history
+- Python basics
+- SQL fundamentals
+- Data Structures
+- Operating Systems
+- LLM Fundamentals
 
-The development prompt and schema/generation instructions are recorded in [PROMPTS.md](PROMPTS.md). Mock mode is supplied so all main flows remain demonstrable without a model service.
+The Medium sample questions use scenario framing; the seed bank is fixed sample content and does not call an LLM.
+
+## Database design
+
+The database file `quiz_app.db` is created alongside `app.py` and ignored by Git.
+
+| Table | Purpose | Important fields |
+| --- | --- | --- |
+| `quizzes` | Quiz metadata | `quiz_id`, `subject`, `topic`, `difficulty`, `created_at` |
+| `questions` | Quiz questions and answer keys | `question_id`, `quiz_id`, `question_text`, `option_a`–`option_d`, `correct_option`, `explanation` |
+| `attempts` | Submitted student results | `attempt_id`, `quiz_id`, `student_name`, `answers_json`, `correct_count`, `total_count`, `percentage`, `submitted_at` |
+
+`questions.quiz_id` and `attempts.quiz_id` link records to `quizzes.quiz_id`. The `attempts` table extends the two required tables to support saved results and review.
+
+## Project files
+
+- `app.py` — Streamlit interface, Pydantic models, quiz generation, and SQLite persistence.
+- `seed_samples.py` — idempotent script to load the sample quiz bank.
+- `requirements.txt` — Python dependencies.
+- `tests/` — automated workflow and sample-data checks.
+- `PROMPTS.md` — prompts and generation instructions used during development.
+- `PROJECT_REPORT.md` — assessment report, workflow, design, testing notes, and limitations.
+
+## Tests
+
+Run the automated checks from the project directory:
+
+```powershell
+python -m unittest discover -s tests
+```
+
+The tests cover the offline quiz workflow and sample data loading. The optional external AI provider is not exercised without valid environment configuration.
+
+## GitHub
+
+The project repository is [github.com/adityagnair/quizforge-ai](https://github.com/adityagnair/quizforge-ai). To push future commits from a clone that already has this remote configured:
+
+```powershell
+git add README.md
+git commit -m "Update project README"
+git push
+```
+
+## Limitations and future improvements
+
+- Mock mode uses generic prompts and is intended for offline demonstrations; use the sample bank or a configured AI provider for more relevant question content.
+- Model-generated questions can be incorrect or ambiguous even when their JSON structure passes validation.
+- The sample app has no authentication and student names/results should be treated as demonstration data, not sensitive production records.
+- Possible improvements include instructor-managed question banks, exports, authentication, and richer question-level validation feedback.
