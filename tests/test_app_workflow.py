@@ -27,7 +27,7 @@ class AppWorkflowTests(unittest.TestCase):
                 initialize_db()
                 app = AppTest.from_file(str(app_path)).run(timeout=10)
                 self.assertEqual(len(app.exception), 0)
-                self.assertEqual(app.session_state["builder_difficulty"], "Easy")
+                self.assertEqual(app.session_state["builder_difficulty"], "Medium")
                 self.assertEqual(app.slider(key="builder_count").min, 5)
                 self.assertEqual(app.slider(key="builder_count").max, 10)
 

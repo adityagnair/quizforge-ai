@@ -66,11 +66,11 @@ DEFAULT_TOPICS = [
 
 render_page_header(
     "QUIZFORGE / BUILDER",
-    "Generate a structured quiz",
-    "Choose the assessment details, validate the MCQ response, and save it for a quiz session.",
+    "Generate Structured Quiz",
+    "Configure subject parameters and validate generated MCQs against the Pydantic output schema.",
 )
 
-left, right = st.columns([1.05, 0.95], gap="large")
+left, right = st.columns([5, 7], gap="large")
 with left:
     with st.container(border=True):
         st.subheader("Quiz parameters")
@@ -96,7 +96,7 @@ with left:
             difficulty = st.segmented_control(
                 "Difficulty",
                 ["Easy", "Medium"],
-                default="Easy",
+                default="Medium",
                 key="builder_difficulty",
                 width="stretch",
             )
