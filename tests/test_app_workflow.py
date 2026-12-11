@@ -26,7 +26,7 @@ class AppWorkflowTests(unittest.TestCase):
                 self.assertEqual(app.slider(key="builder_count").max, 10)
 
                 app.selectbox(key="builder_subject").set_value("Python basics")
-                app.text_input(key="builder_topic").set_value("Loops")
+                app.selectbox(key="builder_topic").set_value("Loops")
                 app.segmented_control(key="builder_difficulty").set_value("Medium")
                 app.slider(key="builder_count").set_value(6)
                 app.form_submit_button(key="generate_quiz").click().run(timeout=10)

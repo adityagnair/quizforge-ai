@@ -20,6 +20,49 @@ SUBJECTS = [
     "Operating Systems",
     "LLM Fundamentals",
 ]
+TOPICS_BY_SUBJECT = {
+    "Python basics": [
+        "Variables and data types",
+        "Control flow and loops",
+        "Functions",
+        "Lists and dictionaries",
+        "Exceptions",
+    ],
+    "SQL fundamentals": [
+        "SELECT and filtering",
+        "Joins",
+        "Aggregation and GROUP BY",
+        "Keys and constraints",
+        "Transactions and ACID",
+    ],
+    "Data Structures": [
+        "Arrays and linked lists",
+        "Stacks and queues",
+        "Trees and traversals",
+        "Hash tables",
+        "Graph algorithms",
+    ],
+    "Operating Systems": [
+        "Processes and threads",
+        "CPU scheduling",
+        "Memory management",
+        "Synchronization",
+        "Deadlocks",
+    ],
+    "LLM Fundamentals": [
+        "Tokens and embeddings",
+        "Transformer architecture",
+        "Prompt engineering",
+        "Retrieval-augmented generation",
+        "Model evaluation",
+    ],
+}
+DEFAULT_TOPICS = [
+    "Foundational concepts",
+    "Core terminology",
+    "Practical applications",
+    "Common operations",
+]
 
 render_page_header(
     "QUIZFORGE / BUILDER",
@@ -31,19 +74,23 @@ left, right = st.columns([1.05, 0.95], gap="large")
 with left:
     with st.container(border=True):
         st.subheader("Quiz parameters")
+        subject = st.selectbox(
+            "Subject",
+            SUBJECTS,
+            index=None,
+            accept_new_options=True,
+            placeholder="Choose a subject or enter your own",
+            key="builder_subject",
+        )
+        topic_options = TOPICS_BY_SUBJECT.get(subject, DEFAULT_TOPICS)
         with st.form("quiz_builder_form"):
-            subject = st.selectbox(
-                "Subject",
-                SUBJECTS,
+            topic = st.selectbox(
+                "Topic",
+                topic_options,
                 index=None,
                 accept_new_options=True,
-                placeholder="Choose a subject or enter your own",
-                key="builder_subject",
-            )
-            topic = st.text_input(
-                "Topic",
-                placeholder="e.g., SQLite indexing and ACID transactions",
-                max_chars=100,
+                placeholder="Choose a topic or enter your own",
+                help="Topic suggestions update with the selected subject. You can also type a custom topic.",
                 key="builder_topic",
             )
             difficulty = st.segmented_control(
@@ -78,7 +125,7 @@ with left:
     generation_error = None
     if submitted:
         clean_subject = str(subject or "").strip()
-        clean_topic = topic.strip()
+        clean_topic = str(topic or "").strip()
         if not clean_subject or not clean_topic:
             generation_error = "Enter both a subject and a topic."
         else:
