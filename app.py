@@ -17,25 +17,36 @@ with st.sidebar:
 page = st.navigation(
     [
         st.Page(
+            "frontend/app_pages/dashboard.py",
+            title="Dashboard",
+            icon=":material/dashboard:",
+            url_path="dashboard",
+            default=False,
+        ),
+        st.Page(
             "frontend/app_pages/quiz_builder.py",
             title="Quiz Builder",
             icon=":material/tune:",
             url_path="builder",
-            help="Create and validate a multiple-choice quiz. Choose a subject, topic, difficulty, and question source.",
+            default=True,
         ),
         st.Page(
             "frontend/app_pages/quiz_session.py",
             title="Quiz Session",
             icon=":material/quiz:",
             url_path="session",
-            help="Take a saved quiz one question at a time or as a full list, then submit it for scoring.",
+        ),
+        st.Page(
+            "frontend/app_pages/results.py",
+            title="Results",
+            icon=":material/assessment:",
+            url_path="results",
         ),
         st.Page(
             "frontend/app_pages/history_review.py",
             title="History & Review",
             icon=":material/history:",
             url_path="history",
-            help="Search saved quiz attempts, compare scores, and review correct answers and explanations.",
         ),
     ],
     position="sidebar",

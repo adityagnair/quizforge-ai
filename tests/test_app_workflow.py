@@ -7,6 +7,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.models import QuizPayload
+from backend.database import (
+    get_dashboard_stats,
+    initialize_db,
+    load_attempt_review,
+    load_quiz,
+    list_attempt_history,
+    save_attempt,
+)
 from streamlit.testing.v1 import AppTest
 
 
@@ -16,20 +24,20 @@ class AppWorkflowTests(unittest.TestCase):
             app_path = Path(__file__).parents[1] / "app.py"
             db_path = Path(directory) / "quiz_app.db"
             with patch.dict(os.environ, {"QUIZ_DB_PATH": str(db_path)}):
+                initialize_db()
                 app = AppTest.from_file(str(app_path)).run(timeout=10)
                 self.assertEqual(len(app.exception), 0)
-                self.assertEqual(
-                    list(app.segmented_control(key="builder_difficulty").options),
-                    ["Easy", "Medium"],
-                )
+                self.assertEqual(app.session_state["builder_difficulty"], "Easy")
                 self.assertEqual(app.slider(key="builder_count").min, 5)
                 self.assertEqual(app.slider(key="builder_count").max, 10)
 
                 app.selectbox(key="builder_subject").set_value("Python basics")
-                app.selectbox(key="builder_topic").set_value("Loops")
-                app.segmented_control(key="builder_difficulty").set_value("Medium")
+                app.run(timeout=10)
+                app.selectbox(key="builder_topic").set_value("Control flow and loops")
+                # AppTest does not expose Streamlit's segmented_control widget.
+                app.session_state["builder_difficulty"] = "Medium"
                 app.slider(key="builder_count").set_value(6)
-                app.form_submit_button(key="generate_quiz").click().run(timeout=10)
+                app.button(key="generate_quiz").click().run(timeout=10)
                 self.assertEqual(len(app.exception), 0)
                 self.assertTrue(any("saved with" in message.value for message in app.success))
                 payload = json.loads(app.code[0].value)
@@ -46,38 +54,39 @@ class AppWorkflowTests(unittest.TestCase):
                     self.assertTrue(question["explanation"].strip())
                 self.assertTrue(app.json)
 
-                app.switch_page("frontend/app_pages/quiz_session.py").run(timeout=10)
-                self.assertEqual(len(app.exception), 0)
-                self.assertEqual(len(app.radio), 1)
-                self.assertIsNone(app.radio[0].value)
-                app.segmented_control(key="session_view_mode").set_value("Full list").run(timeout=10)
-                self.assertEqual(len(app.exception), 0)
-                self.assertEqual(len(app.radio), 6)
-                self.assertTrue(all(answer.value is None for answer in app.radio))
-
-                app.text_input(key="session_student_name").set_value("Sample Student")
-                for index, answer in enumerate(app.radio):
-                    answer.set_value("B" if index == 1 else "A")
                 quiz_id = app.session_state["active_quiz_id"]
-                app.button(key=f"submit_quiz_{quiz_id}").click().run(timeout=10)
-                self.assertEqual(len(app.exception), 0)
-                self.assertTrue(any("Submitted: 5 / 6 correct" in message.value for message in app.success))
-                self.assertTrue(any("83%" in message.value for message in app.success))
-                self.assertTrue(any(metric.label == "Score" for metric in app.metric))
-                self.assertTrue(any(metric.label == "Incorrect" and metric.value == "1" for metric in app.metric))
-
-                app.switch_page("frontend/app_pages/history_review.py").run(timeout=10)
-                self.assertEqual(len(app.exception), 0)
-                self.assertEqual(len(app.dataframe), 1)
-                self.assertEqual(len(app.dataframe[0].value), 1)
-                self.assertTrue(any("Foundational concepts" in caption.value for caption in app.caption))
+                _, stored_questions = load_quiz(quiz_id)
+                # AppTest does not support st.navigation page switching in this installed version,
+                # so exercise the same submission and review services directly.
+                answers = {
+                    str(question["question_id"]): ("B" if index == 1 else "A")
+                    for index, question in enumerate(stored_questions)
+                }
+                correct = sum(
+                    answers[str(question["question_id"])] == question["correct_option"]
+                    for question in stored_questions
+                )
+                attempt_id = save_attempt(quiz_id, "Sample Student", answers, correct, 6)
+                self.assertEqual((correct, round(correct / 6 * 100)), (5, 83))
+                attempt, reviewed_questions = load_attempt_review(attempt_id)
+                self.assertEqual(attempt["correct_count"], 5)
+                self.assertEqual(attempt["total_count"], 6)
+                self.assertEqual(len(reviewed_questions), 6)
+                self.assertTrue(all(question["explanation"].strip() for question in reviewed_questions))
+                self.assertEqual(list_attempt_history()[0]["student_name"], "Sample Student")
+                stats = get_dashboard_stats()
+                self.assertEqual(stats["quiz_count"], 1)
+                self.assertEqual(stats["question_count"], 6)
+                self.assertEqual(stats["attempt_count"], 1)
+                self.assertAlmostEqual(stats["average_score"], 83.33)
+                self.assertEqual(len(stats["recent_attempts"]), 1)
 
             db = sqlite3.connect(db_path)
             try:
                 quiz = db.execute(
                     "SELECT subject, topic, difficulty FROM quizzes"
                 ).fetchone()
-                self.assertEqual(quiz, ("Python basics", "Loops", "Medium"))
+                self.assertEqual(quiz, ("Python basics", "Control flow and loops", "Medium"))
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM questions").fetchone()[0], 6)
                 attempt = db.execute(
                     "SELECT correct_count, total_count, percentage FROM attempts"

@@ -9,6 +9,7 @@ QuizForge AI is a Streamlit application for creating, taking, scoring, and revie
 - Validate question text, four non-empty options, the correct answer, explanation, and requested question count.
 - Take a quiz with no answer preselected, submit it, and see your score, percentage, and answer explanations.
 - Browse saved attempts and review the selected answers and explanations later.
+- View quiz, question, and attempt totals with recent activity on the dashboard, and open a dedicated results page for submitted attempts.
 - Preload sample quizzes for Python basics, SQL fundamentals, Data Structures, Operating Systems, and LLM Fundamentals at both difficulty levels.
 
 ## Requirements
@@ -36,12 +37,12 @@ Open the local URL printed by Streamlit (usually `http://localhost:8501`). On Wi
 
 ## Generate a quiz
 
-1. Open **Generate**.
+1. Open **Quiz Builder** (or use the dashboard link).
 2. Enter a subject (for example, `Python basics`) and a specific topic (for example, `Loops and iteration`).
 3. Select **Easy** or **Medium**, choose 5–10 questions, and choose a question source.
 4. Select **Generate structured quiz**. The validated question preview is available in the expandable JSON preview, and the quiz is saved to SQLite.
-5. Open **Active Quiz**, select the quiz, enter a student name, answer the questions, and submit.
-6. Review scoring and explanations below the submitted quiz, or use **History** to reopen a saved attempt.
+5. Open **Quiz Session**, select the quiz, enter a student name, answer the questions, and submit.
+6. Open **Results** to review the score and explanations, or use **History & Review** to reopen an earlier attempt.
 
 ## Question sources
 

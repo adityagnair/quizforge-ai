@@ -137,3 +137,25 @@ def list_attempt_history(limit: int = 100) -> list[dict]:
             (limit,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def get_dashboard_stats() -> dict:
+    """Return persistent quiz/attempt totals and the five latest attempts."""
+    with connect() as db:
+        quiz_stats = db.execute(
+            """SELECT COUNT(DISTINCT q.quiz_id) AS quiz_count,
+                      COUNT(x.question_id) AS question_count
+               FROM quizzes q LEFT JOIN questions x ON x.quiz_id=q.quiz_id"""
+        ).fetchone()
+        attempt_stats = db.execute(
+            """SELECT COUNT(*) AS attempt_count,
+                      COALESCE(AVG(percentage), 0) AS average_score
+               FROM attempts"""
+        ).fetchone()
+    return {
+        "quiz_count": int(quiz_stats["quiz_count"]),
+        "question_count": int(quiz_stats["question_count"]),
+        "attempt_count": int(attempt_stats["attempt_count"]),
+        "average_score": float(attempt_stats["average_score"]),
+        "recent_attempts": list_attempt_history(limit=5),
+    }

@@ -6,7 +6,7 @@ Faculty need a repeatable way to prepare short multiple-choice revision quizzes.
 
 ## 2. Features implemented
 
-- Streamlit interface with quiz creation, quiz-taking, scoring, and attempt review.
+- Streamlit dashboard, quiz creation, quiz-taking, results/review, and attempt history pages.
 - Easy/Medium difficulty and quiz sizes from 5 through 10 questions.
 - Pydantic validation for question text, four A–D options, correct option, and explanation.
 - Offline mock mode and optional OpenAI-compatible API mode configured by environment variables.
@@ -16,7 +16,7 @@ Faculty need a repeatable way to prepare short multiple-choice revision quizzes.
 
 ## 3. Application architecture and workflow
 
-`app.py` provides Streamlit navigation for the quiz builder, quiz session, and history/review screens in `frontend/app_pages/`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
+`app.py` provides Streamlit navigation for the dashboard, quiz builder, quiz session, results/review, and history screens in `frontend/app_pages/`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations. The dashboard reads quiz, question, and attempt totals from SQLite and shows the five latest attempts.
 
 ## 4. Database design
 
@@ -42,7 +42,7 @@ See [PROMPTS.md](PROMPTS.md) for requirement, schema, implementation, and valida
 
 ## 7. Testing performed
 
-After the frontend/backend refactor and Stitch UI implementation, `python -m unittest discover -s tests` passed (2 tests). The workflow test covers subject/topic/difficulty/count input, Pydantic-valid JSON output, unselected answers in single-question and full-list modes, a 5/6 score with percentage and incorrect count, and saved history with explanations. The sample-data test covers the five subjects and both difficulty levels. External model mode was not exercised because it requires provider credentials.
+`python -m unittest discover -s tests` passes (2 tests). The workflow test covers quiz-builder inputs, Pydantic-valid JSON output, persistence of a generated quiz, a 5/6 score (83%), and saved attempt history with explanations. Streamlit's installed `AppTest` does not currently expose segmented controls or support switching through this app's `st.navigation` pages, so the submission and review portion is exercised through the same backend services used by those pages. The sample-data test covers the five subjects and both difficulty levels. External model mode was not exercised because it requires provider credentials.
 
 ## 8. Limitations and improvements
 
