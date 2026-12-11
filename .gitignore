@@ -4,3 +4,5 @@ __pycache__/
 .env
 quiz_app.db
 .streamlit/secrets.toml
+.venv-gateway/
+nvidia_gateway/.env
