@@ -16,7 +16,7 @@ Faculty need a repeatable way to prepare short multiple-choice revision quizzes.
 
 ## 3. Application architecture and workflow
 
-`app.py` provides Streamlit navigation for the dashboard, quiz builder, quiz session, results/review, and history screens in `frontend/app_pages/`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations. The dashboard reads quiz, question, and attempt totals from SQLite and shows the five latest attempts.
+`app.py` renders the dashboard, quiz builder, quiz session, results/review, and history screens as tabs within one Streamlit page and one browser tab. Each page module exposes a `render()` function. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations. The dashboard reads quiz, question, and attempt totals from SQLite and shows the five latest attempts.
 
 ## 4. Database design
 

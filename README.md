@@ -37,12 +37,12 @@ Open the local URL printed by Streamlit (usually `http://localhost:8501`). On Wi
 
 ## Generate a quiz
 
-1. Open **Quiz Builder** (or use the dashboard link).
+1. Open the app once. **Dashboard**, **Quiz Builder**, **Quiz Session**, **Results**, and **History & Review** are tabs within the same page and browser tab.
 2. Enter a subject (for example, `Python basics`) and a specific topic (for example, `Loops and iteration`).
 3. Select **Easy** or **Medium**, choose 5–10 questions, and choose a question source.
 4. Select **Generate structured quiz**. The validated question preview is available in the expandable JSON preview, and the quiz is saved to SQLite.
-5. Open **Quiz Session**, select the quiz, enter a student name, answer the questions, and submit.
-6. Open **Results** to review the score and explanations, or use **History & Review** to reopen an earlier attempt.
+5. Select the **Quiz Session** tab, choose the quiz, enter a student name, answer the questions, and submit.
+6. Select **Results** to review the score and explanations, or **History & Review** to reopen an earlier attempt.
 
 ## Question sources
 
