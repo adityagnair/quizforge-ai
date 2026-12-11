@@ -16,7 +16,7 @@ Faculty need a repeatable way to prepare short multiple-choice revision quizzes.
 
 ## 3. Application architecture and workflow
 
-`app.py` is the compatibility launcher for the Streamlit frontend in `frontend/app.py`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
+`app.py` provides Streamlit navigation for the quiz builder, quiz session, and history/review screens in `frontend/app_pages/`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
 
 ## 4. Database design
 
@@ -42,7 +42,7 @@ See [PROMPTS.md](PROMPTS.md) for requirement, schema, implementation, and valida
 
 ## 7. Testing performed
 
-Before the frontend/backend refactor, `python -m unittest discover -s tests` passed (2 tests), covering offline quiz generation/submission and idempotent sample seeding. After the refactor, Python bytecode compilation passed for the launcher, frontend, backend, seeding wrapper, and updated workflow test. The automated suite and live Streamlit app were not rerun after the refactor. External model mode requires configured API credentials.
+Before the frontend/backend refactor, `python -m unittest discover -s tests` passed (2 tests), covering offline quiz generation/submission and idempotent sample seeding. After the frontend/backend refactor and Stitch UI implementation, Python bytecode compilation and theme TOML parsing passed. The automated suite and live Streamlit app have not been rerun after these changes. External model mode requires configured API credentials.
 
 ## 8. Limitations and improvements
 
