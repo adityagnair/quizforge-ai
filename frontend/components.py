@@ -129,19 +129,26 @@ def inject_global_styles() -> None:
         [data-testid="stSegmentedControl"] button { color: var(--qf-muted) !important; border-radius: 6px !important; }
         [data-testid="stSegmentedControl"] button[aria-pressed="true"] { color: var(--qf-amber) !important; background: var(--qf-high) !important; box-shadow: inset 0 0 0 1px var(--qf-amber-container); }
 
-        button[kind="primary"], [data-testid="stFormSubmitButton"] button, [data-testid="stButton"] button[kind="primary"] {
-          color: #472A00 !important; background: var(--qf-amber) !important; border: 1px solid var(--qf-amber) !important;
+        button[kind^="primary"], button[data-testid^="stBaseButton-primary"],
+        [data-testid="stBaseButton-primary"], [data-testid="stFormSubmitButton"] button,
+        [data-testid="stButton"] button[kind="primary"] {
+          color: #0F0E0C !important; -webkit-text-fill-color: #0F0E0C !important;
+          background: var(--qf-amber) !important; border: 1px solid var(--qf-amber) !important;
           border-radius: 8px !important; font-weight: 600 !important; transition: all 100ms ease-out !important;
         }
-        button[kind="primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { background: var(--qf-amber-container) !important; transform: translateY(-1px); }
-        button[kind="primary"]:active, [data-testid="stFormSubmitButton"] button:active { transform: scale(.98); }
-        [data-testid="stButton"] button:not([kind="primary"]), [data-testid="stPageLink"] a {
+        button[kind^="primary"] *, button[data-testid^="stBaseButton-primary"] *,
+        [data-testid="stBaseButton-primary"] *, [data-testid="stFormSubmitButton"] button * {
+          color: #0F0E0C !important; -webkit-text-fill-color: #0F0E0C !important; opacity: 1 !important; font-weight: 700 !important;
+        }
+        button[kind^="primary"]:hover, button[data-testid^="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { background: var(--qf-amber-container) !important; transform: translateY(-1px); }
+        button[kind^="primary"]:active, button[data-testid^="stBaseButton-primary"]:active, [data-testid="stBaseButton-primary"]:active, [data-testid="stFormSubmitButton"] button:active { transform: scale(.98); }
+        button[kind="secondary"], [data-testid="stBaseButton-secondary"], [data-testid="stPageLink"] a {
           border-radius: 8px !important; border-color: var(--qf-outline) !important; background: var(--qf-high) !important; color: var(--qf-text) !important;
           transition: background 100ms ease-out, transform 100ms ease-out;
         }
         [data-testid="stPageLink"] a { width: 100%; justify-content: flex-start; margin: 3px 0; background: transparent !important; border-color: transparent !important; color: var(--qf-muted) !important; }
         [data-testid="stPageLink"] a[aria-current="page"] { background: var(--qf-high) !important; border-color: var(--qf-outline) !important; color: var(--qf-amber) !important; }
-        [data-testid="stButton"] button:not([kind="primary"]):hover { background: var(--qf-highest) !important; }
+        button[kind="secondary"]:hover, [data-testid="stBaseButton-secondary"]:hover { background: var(--qf-highest) !important; }
         [data-baseweb="tab-list"] { background: var(--qf-lowest); border: 1px solid var(--qf-outline); border-radius: 8px; padding: 4px; gap: 4px; }
         [data-baseweb="tab"] { color: var(--qf-muted); border-radius: 6px; }
         [data-baseweb="tab"][aria-selected="true"] { color: var(--qf-amber) !important; background: var(--qf-high); }
