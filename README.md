@@ -97,12 +97,19 @@ The database file `quiz_app.db` is created alongside `app.py` and ignored by Git
 
 ## Project files
 
-- `app.py` — Streamlit interface, Pydantic models, quiz generation, and SQLite persistence.
-- `seed_samples.py` — idempotent script to load the sample quiz bank.
+- `app.py` — compatibility entry point for launching the Streamlit frontend.
+- `frontend/app.py` — Streamlit pages and presentation logic.
+- `backend/models.py` — validated quiz and question data models.
+- `backend/quiz_service.py` — mock and AI quiz generation.
+- `backend/database.py` — SQLite schema, persistence, and read operations.
+- `backend/sample_data.py` — sample quiz bank loader.
+- `seed_samples.py` — compatibility command that calls the backend sample loader.
 - `requirements.txt` — Python dependencies.
 - `tests/` — automated workflow and sample-data checks.
 - `PROMPTS.md` — prompts and generation instructions used during development.
 - `PROJECT_REPORT.md` — assessment report, workflow, design, testing notes, and limitations.
+
+The frontend imports the backend services directly. Quiz generation, Pydantic validation, and SQLite access stay in `backend/`, so the presentation layer does not issue database queries itself.
 
 ## Tests
 

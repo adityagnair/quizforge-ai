@@ -16,7 +16,7 @@ Faculty need a repeatable way to prepare short multiple-choice revision quizzes.
 
 ## 3. Application architecture and workflow
 
-`app.py` contains the Streamlit presentation layer, the Pydantic response schema, generation adapters, and SQLite operations. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
+`app.py` is the compatibility launcher for the Streamlit frontend in `frontend/app.py`. The `backend/` package owns Pydantic models, quiz generation, SQLite persistence, and sample loading; the frontend calls those services and contains no SQL. Database initialization is idempotent and runs on app start. Quiz flow: enter quiz details → generate via mock or API → validate exact count and schema → persist → answer → calculate score and percentage → save attempt → review choices and explanations.
 
 ## 4. Database design
 
@@ -42,7 +42,7 @@ See [PROMPTS.md](PROMPTS.md) for requirement, schema, implementation, and valida
 
 ## 7. Testing performed
 
-`python -m unittest discover -s tests` passed (2 tests). Checks cover offline quiz generation/submission through Streamlit's UI runner and idempotent sample seeding (10 quizzes, 50 questions, one demo attempt, all five subjects and both difficulty levels). `python -m py_compile app.py seed_samples.py tests/test_app_workflow.py tests/test_sample_data.py` passed. The app was started with `python -m streamlit run app.py --server.headless true --server.port 8501`; external model mode was not exercised because it requires a configured API key.
+Before the frontend/backend refactor, `python -m unittest discover -s tests` passed (2 tests), covering offline quiz generation/submission and idempotent sample seeding. After the refactor, Python bytecode compilation passed for the launcher, frontend, backend, seeding wrapper, and updated workflow test. The automated suite and live Streamlit app were not rerun after the refactor. External model mode requires configured API credentials.
 
 ## 8. Limitations and improvements
 
