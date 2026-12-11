@@ -42,7 +42,7 @@ See [PROMPTS.md](PROMPTS.md) for requirement, schema, implementation, and valida
 
 ## 7. Testing performed
 
-Before the frontend/backend refactor, `python -m unittest discover -s tests` passed (2 tests), covering offline quiz generation/submission and idempotent sample seeding. After the frontend/backend refactor and Stitch UI implementation, Python bytecode compilation and theme TOML parsing passed. The automated suite and live Streamlit app have not been rerun after these changes. External model mode requires configured API credentials.
+After the frontend/backend refactor and Stitch UI implementation, `python -m unittest discover -s tests` passed (2 tests). The workflow test covers subject/topic/difficulty/count input, Pydantic-valid JSON output, unselected answers in single-question and full-list modes, a 5/6 score with percentage and incorrect count, and saved history with explanations. The sample-data test covers the five subjects and both difficulty levels. External model mode was not exercised because it requires provider credentials.
 
 ## 8. Limitations and improvements
 
