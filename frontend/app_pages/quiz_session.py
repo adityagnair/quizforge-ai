@@ -77,9 +77,9 @@ def render():
         st.caption(f"TRIAL // {quiz['topic'].upper()} · {len(questions)} NODES · {quiz['difficulty'].upper()}")
     with mode_col:
         view_mode = st.segmented_control(
-            "Trial layout",
-            ["Single question", "Full list"],
-            default="Single question",
+            "Question display",
+            ["One at a time", "All questions together"],
+            default="One at a time",
             key="session_view_mode",
             width="stretch",
         )
@@ -126,7 +126,7 @@ def render():
                 st.session_state[question_index_key] = map_index
                 st.rerun()
 
-    if view_mode == "Full list":
+    if view_mode == "All questions together":
         for index, question in enumerate(questions, 1):
             with st.container(border=True):
                 st.markdown(f"**{index}. {question['question_text']}**")
@@ -136,6 +136,7 @@ def render():
                     index=None,
                     format_func=lambda option, row=question: question_label(row, option),
                     key=f"answer_{selected_quiz_id}_{question['question_id']}",
+                    label_visibility="collapsed",
                 )
     else:
         st.caption(f"QUESTION {question_index + 1} OF {len(questions)}")
@@ -144,11 +145,12 @@ def render():
             st.caption(f"TRIAL NODE {question_index + 1:02d} / {len(questions):02d}")
             st.markdown(f"### {question['question_text']}")
             st.radio(
-                "Choose one answer",
+                "Answer options",
                 ["A", "B", "C", "D"],
                 index=None,
                 format_func=lambda option: question_label(question, option),
                 key=f"answer_{selected_quiz_id}_{question['question_id']}",
+                label_visibility="collapsed",
             )
 
         previous_col, next_col = st.columns(2)
