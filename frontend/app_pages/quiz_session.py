@@ -33,9 +33,9 @@ def submit_quiz(quiz_id: int, questions: list[dict], student_name: str) -> int |
 
 def render():
     render_page_header(
-        "QUIZFORGE / SESSION",
-        "Quiz session",
-        "Answer at your own pace, submit when you are ready, and review every explanation afterward.",
+        "ACTIVE TRIAL / LIVE SESSION",
+        "Enter the active trial",
+        "Track your question nodes as you work, then save the completed trial for review.",
     )
 
     quizzes = list_quizzes()
@@ -60,7 +60,7 @@ def render():
         for row in quizzes
     }
     selected_quiz_id = st.selectbox(
-        "Choose a saved quiz",
+        "Choose a saved trial",
         quiz_ids,
         format_func=lambda value: quiz_labels[value],
         key="session_quiz_picker",
@@ -74,10 +74,10 @@ def render():
     meta_col, mode_col = st.columns([1.25, 0.75], vertical_alignment="bottom")
     with meta_col:
         st.subheader(quiz["subject"])
-        st.caption(f"{quiz['topic']} · {len(questions)} questions · {quiz['difficulty']}")
+        st.caption(f"TRIAL // {quiz['topic'].upper()} · {len(questions)} NODES · {quiz['difficulty'].upper()}")
     with mode_col:
         view_mode = st.segmented_control(
-            "Question layout",
+            "Trial layout",
             ["Single question", "Full list"],
             default="Single question",
             key="session_view_mode",
@@ -89,6 +89,42 @@ def render():
     question_index = min(
         max(int(st.session_state[question_index_key]), 0), len(questions) - 1
     )
+    answer_keys = [
+        f"answer_{selected_quiz_id}_{question['question_id']}" for question in questions
+    ]
+    answered_count = sum(bool(st.session_state.get(key)) for key in answer_keys)
+    status_col, progress_col = st.columns([1, 3], vertical_alignment="center")
+    status_col.metric(
+        "Forge map",
+        f"{answered_count} / {len(questions)}",
+        f"{len(questions) - answered_count} remaining",
+        delta_color="off",
+    )
+    progress_col.progress(
+        answered_count / len(questions),
+        text=f"TRIAL COMPLETION · NODE {question_index + 1:02d} / {len(questions):02d}",
+    )
+    for row_start in range(0, len(questions), 5):
+        row_end = min(row_start + 5, len(questions))
+        map_cols = st.columns(row_end - row_start, gap="small")
+        for col_index, map_index in enumerate(range(row_start, row_end)):
+            question = questions[map_index]
+            is_answered = bool(st.session_state.get(answer_keys[map_index]))
+            map_icon = (
+                ":material/radio_button_checked:"
+                if map_index == question_index
+                else ":material/check_circle:"
+                if is_answered
+                else ":material/radio_button_unchecked:"
+            )
+            if map_cols[col_index].button(
+                f"{map_index + 1:02d}",
+                icon=map_icon,
+                key=f"forge_map_{selected_quiz_id}_{question['question_id']}",
+                width="stretch",
+            ):
+                st.session_state[question_index_key] = map_index
+                st.rerun()
 
     if view_mode == "Full list":
         for index, question in enumerate(questions, 1):
@@ -102,13 +138,10 @@ def render():
                     key=f"answer_{selected_quiz_id}_{question['question_id']}",
                 )
     else:
-        st.progress(
-            (question_index + 1) / len(questions),
-            text=f"Question {question_index + 1} of {len(questions)}",
-        )
+        st.caption(f"QUESTION {question_index + 1} OF {len(questions)}")
         question = questions[question_index]
         with st.container(border=True):
-            st.caption(f"QUESTION {question_index + 1:02d} / {len(questions):02d}")
+            st.caption(f"TRIAL NODE {question_index + 1:02d} / {len(questions):02d}")
             st.markdown(f"### {question['question_text']}")
             st.radio(
                 "Choose one answer",
@@ -145,7 +178,7 @@ def render():
         key="session_student_name",
     )
     if st.button(
-        "Submit quiz",
+        "SUBMIT TRIAL",
         type="primary",
         icon=":material/check_circle:",
         key=f"submit_quiz_{selected_quiz_id}",

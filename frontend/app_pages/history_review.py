@@ -8,9 +8,9 @@ from frontend.components import render_attempt_review, render_page_header
 
 def render():
     render_page_header(
-        "QUIZFORGE / HISTORY",
-        "Saved attempts & explanations",
-        "Search persisted quiz attempts, compare scores, and review each selected answer.",
+        "ARCHIVE / TRIAL HISTORY",
+        "Archive & history",
+        "Browse saved trials, compare scores, and inspect every response and explanation.",
     )
 
     history = list_attempt_history()
@@ -44,7 +44,7 @@ def render():
     metric_cols[1].metric("Average score", f"{average_score:.0f}%")
     metric_cols[2].metric("Best score", f"{best_score:.0f}%")
 
-    st.subheader("SQLite attempts")
+    st.subheader("Saved forge trials")
     if not filtered:
         st.info("No attempts match that search.")
         return
@@ -61,13 +61,6 @@ def render():
         }
         for row in filtered
     ]
-    st.dataframe(
-        display_rows,
-        width="stretch",
-        hide_index=True,
-        alt="Saved quiz attempts with student names, subjects, scores, and submission times",
-    )
-
     attempt_ids = [int(row["attempt_id"]) for row in filtered]
     labels = {
         int(row["attempt_id"]): (
@@ -76,12 +69,23 @@ def render():
         )
         for row in filtered
     }
-    selected_attempt_id = st.selectbox(
-        "Select an attempt to review",
-        attempt_ids,
-        format_func=lambda value: labels[value],
-        key="history_attempt_picker",
-    )
-    with st.container(border=True):
-        st.subheader("Attempt review")
-        render_attempt_review(int(selected_attempt_id))
+    history_col, review_col = st.columns([5, 7], gap="large")
+    with history_col:
+        with st.container(border=True):
+            st.subheader("Saved SQLite attempts")
+            st.dataframe(
+                display_rows,
+                width="stretch",
+                hide_index=True,
+                alt="Saved trial attempts with learners, topics, scores, and submission times",
+            )
+            selected_attempt_id = st.selectbox(
+                "Select a trial to review",
+                attempt_ids,
+                format_func=lambda value: labels[value],
+                key="history_attempt_picker",
+            )
+    with review_col:
+        with st.container(border=True):
+            st.subheader("Trial debrief")
+            render_attempt_review(int(selected_attempt_id))

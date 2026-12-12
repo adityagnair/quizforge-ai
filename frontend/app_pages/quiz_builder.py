@@ -7,7 +7,7 @@ import json
 import streamlit as st
 from pydantic import ValidationError
 
-from backend.database import save_quiz
+from backend.database import list_attempt_history, save_quiz
 from backend.models import QuizPayload
 from backend.quiz_service import generate_quiz
 from frontend.components import render_page_header
@@ -64,17 +64,29 @@ DEFAULT_TOPICS = [
     "Common operations",
 ]
 
+
 def render():
     render_page_header(
-        "QUIZFORGE / BUILDER",
-        "Generate Structured Quiz",
-        "Configure subject parameters and validate generated MCQs against the Pydantic output schema.",
+        "FORGE QUIZ / GENERATION BAY",
+        "Forge technical trial",
+        "Set the challenge and forge validated questions for your next live trial.",
     )
 
     left, right = st.columns([5, 7], gap="large")
     with left:
+        preset = st.pills(
+            "Quick-fill forge presets",
+            list(TOPICS_BY_SUBJECT),
+            selection_mode="single",
+            key="builder_preset",
+        )
+        if preset and preset != st.session_state.get("builder_applied_preset"):
+            st.session_state["builder_subject"] = preset
+            st.session_state["builder_topic"] = TOPICS_BY_SUBJECT[preset][0]
+            st.session_state["builder_applied_preset"] = preset
+
         with st.container(border=True):
-            st.subheader("Quiz parameters")
+            st.subheader("Trial configuration")
             subject = st.selectbox(
                 "Subject",
                 SUBJECTS,
@@ -116,9 +128,9 @@ def render():
                 if mode.startswith("AI"):
                     st.caption("AI mode reads OPENAI_API_KEY and optional model settings from the environment.")
                 submitted = st.form_submit_button(
-                    "Generate Quiz",
+                    "FORGE QUIZ",
                     type="primary",
-                    icon=":material/bolt:",
+                    icon=":material/local_fire_department:",
                     width="stretch",
                     key="generate_quiz",
                 )
@@ -158,7 +170,26 @@ def render():
 
     with right:
         with st.container(border=True):
-            st.subheader("Structured MCQ output")
+            st.subheader("Recent forged trials")
+            recent_attempts = list_attempt_history(limit=3)
+            if recent_attempts:
+                for attempt in recent_attempts:
+                    with st.container(border=True):
+                        trial_col, score_col = st.columns([4, 1], vertical_alignment="center")
+                        trial_col.markdown(f"**{attempt['subject']} · {attempt['topic']}**")
+                        trial_col.caption(
+                            f"{attempt['student_name']} · {attempt['difficulty']} · "
+                            f"{attempt['submitted_at']}"
+                        )
+                        score_col.metric(
+                            "Score",
+                            f"{attempt['correct_count']} / {attempt['total_count']}",
+                            f"{attempt['percentage']:.0f}%",
+                        )
+            else:
+                st.caption("Completed trials will appear here after submission.")
+
+            st.subheader("Pydantic output contract")
             preview = st.session_state.get("quiz_preview")
             if preview:
                 st.caption(

@@ -8,9 +8,9 @@ from frontend.components import render_page_header
 
 def render():
     render_page_header(
-        "QUIZFORGE / OVERVIEW",
+        "FORGE / OPERATIONS",
         "Learning dashboard",
-        "A snapshot of saved quizzes, generated questions, and learner activity.",
+        "A live snapshot of forged quizzes, generated questions, and learner activity.",
     )
 
     stats = get_dashboard_stats()
@@ -20,7 +20,7 @@ def render():
     metrics[2].metric("Attempts", stats["attempt_count"])
     metrics[3].metric("Average score", f"{stats['average_score']:.0f}%")
 
-    st.subheader("Recent quiz activity")
+    st.subheader("Recent forged trials")
     recent = stats["recent_attempts"]
     if recent:
         st.dataframe(

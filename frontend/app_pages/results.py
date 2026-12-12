@@ -8,9 +8,9 @@ from frontend.components import render_attempt_review, render_page_header
 
 def render():
     render_page_header(
-        "QUIZFORGE / RESULTS",
+        "FORGE / TRIAL DEBRIEF",
         "Results & review",
-        "See a submitted score, compare answers, and revisit each explanation.",
+        "Inspect a submitted score, compare answers, and revisit every explanation.",
     )
 
     attempts = list_attempt_history()

@@ -11,26 +11,21 @@ st.set_page_config(page_title="QuizForge AI", page_icon="⚡", layout="wide")
 components.inject_global_styles()
 initialize_db()
 
-with st.sidebar:
-    st.markdown(
-        '<div class="qf-brand"><div class="qf-brand-mark">'
-        '<span class="material-symbols-outlined">bolt</span></div>'
-        '<div><div class="qf-brand-name">QuizForge</div>'
-        '<div class="qf-brand-sub">Pydantic + SQLite</div></div></div>',
-        unsafe_allow_html=True,
-    )
-    st.caption("Quiz workspace")
-    st.divider()
-    stats = get_dashboard_stats()
-    st.markdown(
-        '<div class="qf-side-status"><div class="qf-side-status-top">'
-        '<span>quiz_app.db</span><span>SQLITE3</span></div>'
-        f'<div class="qf-side-status-bottom">{stats["attempt_count"]} saved attempts</div></div>',
-        unsafe_allow_html=True,
-    )
+stats = get_dashboard_stats()
+st.markdown(
+    '<header class="qf-appbar">'
+    '<div class="qf-brand"><div class="qf-brand-mark">'
+    '<span class="material-symbols-outlined">local_fire_department</span></div>'
+    '<div><div class="qf-brand-name">QUIZ FORGE</div>'
+    '<div class="qf-brand-sub">AI ENGINE · PYDANTIC + SQLITE</div></div></div>'
+    '<div class="qf-appbar-status"><span class="qf-status-led"></span>'
+    f'<span>FORGE ONLINE · {stats["attempt_count"]} SAVED TRIALS</span></div>'
+    '</header>',
+    unsafe_allow_html=True,
+)
 
 dashboard_tab, builder_tab, session_tab, results_tab, history_tab = st.tabs(
-    ["Dashboard", "Quiz Builder", "Quiz Session", "Results", "History & Review"]
+    ["Dashboard", "FORGE QUIZ", "ACTIVE TRIAL", "RESULTS", "ARCHIVE & HISTORY"]
 )
 with dashboard_tab:
     dashboard.render()

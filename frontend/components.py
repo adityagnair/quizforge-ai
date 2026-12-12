@@ -16,26 +16,28 @@ def inject_global_styles() -> None:
         @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
 
         :root {
-          --qf-bg: #141311;
-          --qf-lowest: #0F0E0C;
-          --qf-low: #1D1B19;
-          --qf-surface: #211F1D;
-          --qf-high: #2B2A27;
-          --qf-highest: #363432;
-          --qf-text: #E6E2DE;
-          --qf-muted: #D8C3AD;
-          --qf-outline: #534434;
-          --qf-amber: #FFC174;
-          --qf-amber-container: #F59E0B;
-          --qf-blue: #7BD0FF;
-          --qf-green: #6EE7B7;
-          --qf-red: #FFB4AB;
+          --qf-bg: #08090D;
+          --qf-lowest: #050609;
+          --qf-low: #0B0D13;
+          --qf-surface: #10131C;
+          --qf-high: #171B26;
+          --qf-highest: #252B39;
+          --qf-text: #F8FAFC;
+          --qf-muted: #A9B3C4;
+          --qf-outline: #343B4B;
+          --qf-amber: #FFB300;
+          --qf-amber-container: #FF7700;
+          --qf-blue: #FFB300;
+          --qf-green: #34D399;
+          --qf-red: #FB7185;
         }
         @keyframes qfGridDrift { from { transform: translate3d(0,0,0); } to { transform: translate3d(24px,24px,0); } }
         @keyframes qfAmbientShift {
-          0% { opacity: .72; transform: translate3d(-1.5%,-1%,0) scale(1); }
-          100% { opacity: 1; transform: translate3d(1.5%,1.5%,0) scale(1.04); }
+          0% { opacity: .7; transform: translate3d(-1.5%,-1%,0) scale(1); }
+          100% { opacity: 1; transform: translate3d(1.5%,1.5%,0) scale(1.08); }
         }
+        @keyframes qfLavaFlow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+        @keyframes qfFireDot { 0%,100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px #FF4500; } 50% { transform: scale(1.3); opacity: .75; box-shadow: 0 0 14px #FFB300; } }
         @keyframes qfEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes qfPop { 0% { opacity: .7; transform: scale(.985); } 100% { opacity: 1; transform: scale(1); } }
 
@@ -46,16 +48,16 @@ def inject_global_styles() -> None:
           content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
         }
         .stApp::before {
-          background-image: radial-gradient(rgba(230,226,222,.08) 1px, transparent 1px);
-          background-size: 24px 24px; animation: qfGridDrift 24s linear infinite; opacity: .42;
+          background-image: radial-gradient(rgba(248,250,252,.045) 1px, transparent 1px);
+          background-size: 26px 26px; animation: qfGridDrift 32s linear infinite; opacity: .4;
         }
         .stApp::after {
-          background-image: radial-gradient(circle at 18% 18%, rgba(245,158,11,.08), transparent 44%), radial-gradient(circle at 82% 78%, rgba(56,189,248,.06), transparent 44%);
-          animation: qfAmbientShift 16s ease-in-out infinite alternate;
+          background-image: radial-gradient(ellipse at 12% 5%, rgba(255,69,0,.21), transparent 34%), radial-gradient(ellipse at 85% 90%, rgba(255,119,0,.14), transparent 38%), radial-gradient(ellipse at 66% 12%, rgba(255,179,0,.08), transparent 32%);
+          animation: qfAmbientShift 18s ease-in-out infinite alternate;
         }
         main, [data-testid="stSidebar"] { position: relative; z-index: 1; }
         [data-testid="stHeader"] { background: transparent; }
-        [data-testid="stMainBlockContainer"] { max-width: 1440px; padding: 2rem 2rem 3rem; }
+        [data-testid="stMainBlockContainer"] { max-width: 1480px; padding: 1.35rem 2rem 3rem; }
 
         [data-testid="stSidebar"] { min-width: 240px; max-width: 240px; }
         [data-testid="stSidebar"] > div:first-child {
@@ -73,14 +75,19 @@ def inject_global_styles() -> None:
         }
 
         .qf-brand { display: flex; align-items: center; gap: 10px; padding: 2px 0 20px; }
+        .qf-appbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 1.1rem; padding: 8px 4px 16px; border-bottom: 1px solid rgba(255,119,0,.28); }
+        .qf-appbar .qf-brand { padding: 0; }
+        .qf-appbar-status { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid rgba(255,119,0,.28); border-radius: 7px; background: rgba(11,13,19,.8); color: var(--qf-muted); font: 11px 'Geist Mono',monospace; letter-spacing: .04em; }
+        .qf-status-led { width: 8px; height: 8px; border-radius: 50%; background: #FF4500; animation: qfFireDot 1.4s ease-in-out infinite; }
         .qf-brand-mark {
           width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
-          color: #613B00; background: var(--qf-amber-container); font-size: 20px;
+          color: #1B0E04; background: linear-gradient(135deg,#FF4500 0%,#FF7700 50%,#FFB300 100%); font-size: 20px;
+          box-shadow: 0 0 24px rgba(255,106,0,.38), 0 4px 16px rgba(255,69,0,.22);
           transition: transform 100ms ease-out;
         }
         .qf-brand-mark:hover { transform: scale(1.05); }
         .qf-brand-mark .material-symbols-outlined { font-size: 20px; line-height: 1; }
-        .qf-brand-name { color: var(--qf-text); font: 600 16px/21px 'Space Grotesk', sans-serif; }
+        .qf-brand-name { background: linear-gradient(90deg,#FFB300,#FF7700 55%,#FF4500); -webkit-background-clip: text; background-clip: text; color: transparent; font: 700 17px/21px 'Space Grotesk', sans-serif; letter-spacing: .04em; }
         .qf-brand-sub { color: var(--qf-muted); font: 400 12px/17px 'Geist Mono', monospace; }
         .qf-nav { display: flex; flex-direction: column; gap: 4px; }
         .qf-nav-link {
@@ -100,7 +107,7 @@ def inject_global_styles() -> None:
           display: flex; flex-direction: column; gap: 5px; margin: 0 0 24px; padding: 0 0 22px;
           border-bottom: 1px solid var(--qf-outline); animation: qfEnter 200ms cubic-bezier(.2,0,0,1) both;
         }
-        .qf-eyebrow { color: var(--qf-blue); font: 12px/17px 'Geist Mono', monospace; letter-spacing: .02em; }
+        .qf-eyebrow { color: #FFB300; font: 12px/17px 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
         .qf-page-title { margin: 0; color: var(--qf-text); font: 600 32px/38px 'Space Grotesk', sans-serif; letter-spacing: -.5px; }
         .qf-page-description { margin: 0; color: var(--qf-muted); font: 400 14px/21px 'Geist', sans-serif; }
         h1, h2, h3, [data-testid="stSubheader"] { font-family: 'Space Grotesk', sans-serif !important; color: var(--qf-text) !important; letter-spacing: -.2px; }
@@ -109,9 +116,16 @@ def inject_global_styles() -> None:
         code, pre, [data-testid="stCode"] { font-family: 'Geist Mono', monospace !important; }
 
         [data-testid="stVerticalBlockBorderWrapper"] {
-          background: rgba(29,27,25,.88); border-color: var(--qf-outline) !important; border-radius: 10px !important;
-          animation: qfEnter 200ms cubic-bezier(.2,0,0,1) both;
+          background: rgba(11,13,19,.84); border-color: rgba(52,59,75,.86) !important; border-radius: 12px !important;
+          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: qfEnter 220ms cubic-bezier(.2,0,0,1) both;
         }
+        .qf-glass { background: rgba(11,13,19,.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        .qf-amber-border { border-color: rgba(255,106,0,.55) !important; }
+        .qf-amber-glow { box-shadow: 0 0 24px rgba(255,106,0,.16), inset 0 1px 0 rgba(255,179,0,.08); }
+        .qf-cta-forge { background: linear-gradient(135deg,#FF4500,#FF7700 52%,#FFB300); box-shadow: 0 0 24px rgba(255,106,0,.38),0 4px 16px rgba(255,69,0,.23); }
+        .qf-lava-tube { background: linear-gradient(90deg,#FF4500,#FF7700 45%,#FFB300 75%,#FF4500); background-size: 200% 100%; animation: qfLavaFlow 3s linear infinite; box-shadow: 0 0 14px rgba(255,119,0,.55); }
+        .qf-fire-dot { animation: qfFireDot 1.4s ease-in-out infinite; }
+        .qf-scroll-reveal { animation: qfEnter 220ms ease-out both; }
         [data-testid="stMetric"] { background: var(--qf-low); border: 1px solid var(--qf-outline); border-radius: 8px; padding: 16px; }
         [data-testid="stMetricLabel"] { color: var(--qf-muted) !important; }
         [data-testid="stMetricValue"] { color: var(--qf-amber) !important; font-family: 'Space Grotesk', sans-serif; }
@@ -123,6 +137,10 @@ def inject_global_styles() -> None:
         }
         [data-baseweb="select"] > div:focus-within, [data-baseweb="input"] > div:focus-within,
         [data-testid="stTextInput"] input:focus, [data-testid="stTextArea"] textarea:focus { border-color: var(--qf-amber) !important; box-shadow: 0 0 0 1px var(--qf-amber) !important; }
+        [data-testid="stRadio"] > div { gap: 10px; }
+        [data-testid="stRadio"] label { min-height: 48px; padding: 10px 13px; border: 1px solid var(--qf-outline); border-radius: 8px; background: rgba(11,13,19,.82); transition: border-color 120ms ease,background 120ms ease,transform 120ms ease; }
+        [data-testid="stRadio"] label:hover { border-color: rgba(255,119,0,.65); transform: translateY(-1px); }
+        [data-testid="stRadio"] label:has(input:checked) { border-color: #FF7700; background: rgba(43,20,6,.82); box-shadow: 0 0 18px rgba(255,106,0,.14); }
         [data-testid="stSlider"] [role="slider"] { background: var(--qf-amber-container) !important; border-color: var(--qf-amber) !important; }
         [data-testid="stSlider"] [data-baseweb="slider"] > div > div { background: var(--qf-amber-container) !important; }
         [data-testid="stSegmentedControl"] { background: var(--qf-lowest) !important; border: 1px solid var(--qf-outline); border-radius: 8px; padding: 4px; }
@@ -132,15 +150,16 @@ def inject_global_styles() -> None:
         button[kind^="primary"], button[data-testid^="stBaseButton-primary"],
         [data-testid="stBaseButton-primary"], [data-testid="stFormSubmitButton"] button,
         [data-testid="stButton"] button[kind="primary"] {
-          color: #0F0E0C !important; -webkit-text-fill-color: #0F0E0C !important;
-          background: var(--qf-amber) !important; border: 1px solid var(--qf-amber) !important;
-          border-radius: 8px !important; font-weight: 600 !important; transition: all 100ms ease-out !important;
+          color: #08090D !important; -webkit-text-fill-color: #08090D !important;
+          background: linear-gradient(135deg,#FF4500,#FF7700 52%,#FFB300) !important; border: 1px solid #FF7700 !important;
+          border-radius: 8px !important; font-weight: 700 !important; transition: all 100ms ease-out !important;
+          box-shadow: 0 0 22px rgba(255,106,0,.32),0 4px 14px rgba(255,69,0,.2);
         }
         button[kind^="primary"] *, button[data-testid^="stBaseButton-primary"] *,
         [data-testid="stBaseButton-primary"] *, [data-testid="stFormSubmitButton"] button * {
-          color: #0F0E0C !important; -webkit-text-fill-color: #0F0E0C !important; opacity: 1 !important; font-weight: 700 !important;
+          color: #08090D !important; -webkit-text-fill-color: #08090D !important; opacity: 1 !important; font-weight: 700 !important;
         }
-        button[kind^="primary"]:hover, button[data-testid^="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { background: var(--qf-amber-container) !important; transform: translateY(-1px); }
+        button[kind^="primary"]:hover, button[data-testid^="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.12); transform: translateY(-1px); }
         button[kind^="primary"]:active, button[data-testid^="stBaseButton-primary"]:active, [data-testid="stBaseButton-primary"]:active, [data-testid="stFormSubmitButton"] button:active { transform: scale(.98); }
         button[kind="secondary"], [data-testid="stBaseButton-secondary"], [data-testid="stPageLink"] a {
           border-radius: 8px !important; border-color: var(--qf-outline) !important; background: var(--qf-high) !important; color: var(--qf-text) !important;
@@ -149,9 +168,10 @@ def inject_global_styles() -> None:
         [data-testid="stPageLink"] a { width: 100%; justify-content: flex-start; margin: 3px 0; background: transparent !important; border-color: transparent !important; color: var(--qf-muted) !important; }
         [data-testid="stPageLink"] a[aria-current="page"] { background: var(--qf-high) !important; border-color: var(--qf-outline) !important; color: var(--qf-amber) !important; }
         button[kind="secondary"]:hover, [data-testid="stBaseButton-secondary"]:hover { background: var(--qf-highest) !important; }
-        [data-baseweb="tab-list"] { background: var(--qf-lowest); border: 1px solid var(--qf-outline); border-radius: 8px; padding: 4px; gap: 4px; }
+        [data-baseweb="tab-list"] { background: rgba(5,6,9,.84); border: 1px solid var(--qf-outline); border-radius: 9px; padding: 4px; gap: 4px; }
         [data-baseweb="tab"] { color: var(--qf-muted); border-radius: 6px; }
-        [data-baseweb="tab"][aria-selected="true"] { color: var(--qf-amber) !important; background: var(--qf-high); }
+        [data-baseweb="tab"][aria-selected="true"] { color: #FFB300 !important; background: var(--qf-high); box-shadow: inset 0 0 0 1px rgba(255,119,0,.44),0 0 14px rgba(255,69,0,.12); }
+        [data-testid="stProgress"] [role="progressbar"] > div { background: linear-gradient(90deg,#FF4500,#FF7700 45%,#FFB300 75%,#FF4500) !important; background-size: 200% 100% !important; animation: qfLavaFlow 3s linear infinite; box-shadow: 0 0 12px rgba(255,119,0,.45); }
         [data-testid="stCode"] { background: var(--qf-lowest) !important; border-radius: 0 0 10px 10px; }
         [data-testid="stAlert"] { border-radius: 8px; }
         a { color: var(--qf-blue); }
@@ -160,6 +180,8 @@ def inject_global_styles() -> None:
           [data-testid="stMainBlockContainer"] { padding: 1.25rem 1rem 2rem; }
           .qf-page-title { font-size: 25px; line-height: 31px; }
           [data-testid="stSidebar"] { min-width: unset; max-width: unset; }
+          .qf-appbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+          .qf-appbar-status { align-self: stretch; }
         }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; }
@@ -200,9 +222,17 @@ def render_attempt_review(attempt_id: int) -> None:
     )
 
     for index, question in enumerate(questions, 1):
-        chosen = answers.get(str(question["question_id"])) or "Unanswered"
-        correct = question["correct_option"]
+        chosen_option = answers.get(str(question["question_id"]))
+        chosen = (
+            question[f"option_{chosen_option.lower()}"]
+            if chosen_option in {"A", "B", "C", "D"}
+            else "Unanswered"
+        )
+        correct = question[f"option_{question['correct_option'].lower()}"]
+        is_correct = chosen_option == question["correct_option"]
         with st.container(border=True):
-            st.markdown(f"**{index}. {question['question_text']}**")
-            st.write(f"Your answer: {chosen} · Correct answer: {correct}")
+            st.caption(f"TRIAL NODE {index:02d} · {'CORRECT' if is_correct else 'REVIEW'}")
+            st.markdown(f"### {question['question_text']}")
+            st.write(f"Your answer: {chosen}")
+            st.write(f"Correct answer: {correct}")
             st.caption(question["explanation"])
