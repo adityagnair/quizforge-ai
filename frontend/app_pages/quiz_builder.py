@@ -10,7 +10,6 @@ from pydantic import ValidationError
 from backend.database import list_attempt_history, save_quiz
 from backend.models import QuizPayload
 from backend.quiz_service import generate_quiz
-from frontend.components import render_page_header
 
 
 SUBJECTS = [
@@ -66,27 +65,25 @@ DEFAULT_TOPICS = [
 
 
 def render():
-    render_page_header(
-        "FORGE QUIZ / GENERATION BAY",
-        "Forge technical trial",
-        "Set the challenge and forge validated questions for your next live trial.",
-    )
-
-    left, right = st.columns([5, 7], gap="large")
+    left, right = st.columns([7, 5], gap="large")
     with left:
-        preset = st.pills(
-            "Quick-fill forge presets",
-            list(TOPICS_BY_SUBJECT),
-            selection_mode="single",
-            key="builder_preset",
-        )
-        if preset and preset != st.session_state.get("builder_applied_preset"):
-            st.session_state["builder_subject"] = preset
-            st.session_state["builder_topic"] = TOPICS_BY_SUBJECT[preset][0]
-            st.session_state["builder_applied_preset"] = preset
+        with st.container(border=True, key="qf_card_builder_config"):
+            st.caption("GENERATION BAY · PYDANTIC v2")
+            st.subheader("Forge technical trial")
+            st.caption(
+                "Synthesize validated questions with explanations and save each trial to SQLite."
+            )
+            preset = st.pills(
+                "Quick-fill forge presets",
+                list(TOPICS_BY_SUBJECT),
+                selection_mode="single",
+                key="builder_preset",
+            )
+            if preset and preset != st.session_state.get("builder_applied_preset"):
+                st.session_state["builder_subject"] = preset
+                st.session_state["builder_topic"] = TOPICS_BY_SUBJECT[preset][0]
+                st.session_state["builder_applied_preset"] = preset
 
-        with st.container(border=True):
-            st.subheader("Trial configuration")
             subject = st.selectbox(
                 "Subject",
                 SUBJECTS,
@@ -113,12 +110,12 @@ def render():
                     key="builder_difficulty",
                     width="stretch",
                 )
-                count = st.slider(
-                    "Number of questions",
-                    min_value=5,
-                    max_value=10,
-                    value=5,
+                count = st.segmented_control(
+                    "Question count (5–10)",
+                    [5, 6, 7, 8, 9, 10],
+                    default=5,
                     key="builder_count",
+                    width="stretch",
                 )
                 mode = st.selectbox(
                     "Question source",
@@ -169,12 +166,15 @@ def render():
             )
 
     with right:
-        with st.container(border=True):
+        with st.container(border=True, key="qf_card_builder_output"):
             st.subheader("Recent forged trials")
             recent_attempts = list_attempt_history(limit=3)
             if recent_attempts:
                 for attempt in recent_attempts:
-                    with st.container(border=True):
+                    with st.container(
+                        border=True,
+                        key=f"qf_card_builder_recent_{attempt['attempt_id']}",
+                    ):
                         trial_col, score_col = st.columns([4, 1], vertical_alignment="center")
                         trial_col.markdown(f"**{attempt['subject']} · {attempt['topic']}**")
                         trial_col.caption(

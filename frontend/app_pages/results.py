@@ -35,5 +35,5 @@ def render():
         format_func=lambda value: labels[value],
         key="results_attempt_picker",
     )
-    with st.container(border=True):
-        render_attempt_review(int(attempt_id))
+    with st.container(border=True, key="qf_card_results_review"):
+        render_attempt_review(int(attempt_id), card_prefix="results")

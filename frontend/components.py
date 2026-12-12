@@ -6,10 +6,12 @@ from html import escape
 import streamlit as st
 
 from backend.database import load_attempt_review
+from frontend.lava_background import render_lava_background
 
 
 def inject_global_styles() -> None:
-    """Apply the shared QuizForge design tokens and restrained motion."""
+    """Apply the lava reference background and shared QuizForge styling."""
+    render_lava_background()
     st.markdown(
         """<style>
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
@@ -17,11 +19,11 @@ def inject_global_styles() -> None:
 
         :root {
           --qf-bg: #08090D;
-          --qf-lowest: #050609;
-          --qf-low: #0B0D13;
-          --qf-surface: #10131C;
-          --qf-high: #171B26;
-          --qf-highest: #252B39;
+          --qf-lowest: rgba(32,34,40,.64);
+          --qf-low: rgba(24,26,32,.72);
+          --qf-surface: rgba(46,48,54,.72);
+          --qf-high: rgba(52,54,60,.76);
+          --qf-highest: rgba(62,64,70,.82);
           --qf-text: #F8FAFC;
           --qf-muted: #A9B3C4;
           --qf-outline: #343B4B;
@@ -41,21 +43,29 @@ def inject_global_styles() -> None:
         @keyframes qfEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes qfPop { 0% { opacity: .7; transform: scale(.985); } 100% { opacity: 1; transform: scale(1); } }
 
-        html { scroll-behavior: smooth; }
-        body, .stApp, [data-testid="stAppViewContainer"] { background: var(--qf-bg) !important; color: var(--qf-text); }
-        .stApp { font-family: 'Geist', sans-serif; isolation: isolate; }
+        html { scroll-behavior: smooth; background: var(--qf-bg); }
+        body {
+          background:
+            radial-gradient(ellipse at 12% 18%, rgba(255,69,0,.34), transparent 34%),
+            radial-gradient(ellipse at 84% 78%, rgba(255,119,0,.22), transparent 36%),
+            var(--qf-bg);
+          color: var(--qf-text);
+        }
+        .qf-lava-canvas { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
+        #root { position: relative; z-index: 1; isolation: isolate; }
+        .stApp, [data-testid="stAppViewContainer"] { position: relative; z-index: 1; background: transparent !important; color: var(--qf-text); }
+        .stApp { position: relative; z-index: 1; font-family: 'Geist', sans-serif; isolation: isolate; }
         .stApp::before, .stApp::after {
-          content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+          content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
         }
         .stApp::before {
-          background-image: radial-gradient(rgba(248,250,252,.045) 1px, transparent 1px);
-          background-size: 26px 26px; animation: qfGridDrift 32s linear infinite; opacity: .4;
+          background-image: radial-gradient(rgba(248,250,252,.035) 1px, transparent 1px);
+          background-size: 28px 28px; animation: qfGridDrift 36s linear infinite; opacity: .34;
         }
         .stApp::after {
-          background-image: radial-gradient(ellipse at 12% 5%, rgba(255,69,0,.21), transparent 34%), radial-gradient(ellipse at 85% 90%, rgba(255,119,0,.14), transparent 38%), radial-gradient(ellipse at 66% 12%, rgba(255,179,0,.08), transparent 32%);
-          animation: qfAmbientShift 18s ease-in-out infinite alternate;
+          background: radial-gradient(ellipse at center, transparent 28%, rgba(5,6,9,.36) 100%);
         }
-        main, [data-testid="stSidebar"] { position: relative; z-index: 1; }
+        main, [data-testid="stSidebar"] { position: relative; z-index: 1; background: transparent; }
         [data-testid="stHeader"] { background: transparent; }
         [data-testid="stMainBlockContainer"] { max-width: 1480px; padding: 1.35rem 2rem 3rem; }
 
@@ -75,9 +85,9 @@ def inject_global_styles() -> None:
         }
 
         .qf-brand { display: flex; align-items: center; gap: 10px; padding: 2px 0 20px; }
-        .qf-appbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 1.1rem; padding: 8px 4px 16px; border-bottom: 1px solid rgba(255,119,0,.28); }
+        .qf-appbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 1.1rem; padding: 10px 14px 14px; border: 1px solid rgba(255,119,0,.24); border-radius: 12px; background: rgba(24,26,32,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 36px rgba(0,0,0,.28); }
         .qf-appbar .qf-brand { padding: 0; }
-        .qf-appbar-status { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid rgba(255,119,0,.28); border-radius: 7px; background: rgba(11,13,19,.8); color: var(--qf-muted); font: 11px 'Geist Mono',monospace; letter-spacing: .04em; }
+        .qf-appbar-status { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid rgba(255,119,0,.28); border-radius: 7px; background: rgba(52,54,60,.72); color: var(--qf-muted); font: 11px 'Geist Mono',monospace; letter-spacing: .04em; }
         .qf-status-led { width: 8px; height: 8px; border-radius: 50%; background: #FF4500; animation: qfFireDot 1.4s ease-in-out infinite; }
         .qf-brand-mark {
           width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
@@ -116,20 +126,30 @@ def inject_global_styles() -> None:
         code, pre, [data-testid="stCode"] { font-family: 'Geist Mono', monospace !important; }
 
         [data-testid="stVerticalBlockBorderWrapper"] {
-          background: rgba(11,13,19,.84); border-color: rgba(52,59,75,.86) !important; border-radius: 12px !important;
-          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: qfEnter 220ms cubic-bezier(.2,0,0,1) both;
+          background: rgba(24,26,32,.72) !important; background-color: rgba(24,26,32,.72) !important;
+          border-color: rgba(255,119,0,.30) !important; border-radius: 12px !important;
+          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 36px rgba(0,0,0,.28); animation: qfEnter 220ms cubic-bezier(.2,0,0,1) both;
         }
-        .qf-glass { background: rgba(11,13,19,.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        [class*="st-key-qf_card_"] {
+          background: rgba(24,26,32,.72) !important; background-color: rgba(24,26,32,.72) !important;
+          border: 1px solid rgba(255,119,0,.30); border-radius: 12px; padding: 10px;
+          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+          box-shadow: 0 12px 36px rgba(0,0,0,.28);
+        }
+        [class*="st-key-qf_card_"] [data-testid="stVerticalBlockBorderWrapper"] {
+          background: transparent !important; background-color: transparent !important;
+        }
+        .qf-glass { background: rgba(24,26,32,.72) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
         .qf-amber-border { border-color: rgba(255,106,0,.55) !important; }
         .qf-amber-glow { box-shadow: 0 0 24px rgba(255,106,0,.16), inset 0 1px 0 rgba(255,179,0,.08); }
         .qf-cta-forge { background: linear-gradient(135deg,#FF4500,#FF7700 52%,#FFB300); box-shadow: 0 0 24px rgba(255,106,0,.38),0 4px 16px rgba(255,69,0,.23); }
         .qf-lava-tube { background: linear-gradient(90deg,#FF4500,#FF7700 45%,#FFB300 75%,#FF4500); background-size: 200% 100%; animation: qfLavaFlow 3s linear infinite; box-shadow: 0 0 14px rgba(255,119,0,.55); }
         .qf-fire-dot { animation: qfFireDot 1.4s ease-in-out infinite; }
         .qf-scroll-reveal { animation: qfEnter 220ms ease-out both; }
-        [data-testid="stMetric"] { background: var(--qf-low); border: 1px solid var(--qf-outline); border-radius: 8px; padding: 16px; }
+        [data-testid="stMetric"] { background: var(--qf-low) !important; border: 1px solid var(--qf-outline); border-radius: 8px; padding: 16px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
         [data-testid="stMetricLabel"] { color: var(--qf-muted) !important; }
         [data-testid="stMetricValue"] { color: var(--qf-amber) !important; font-family: 'Space Grotesk', sans-serif; }
-        [data-testid="stDataFrame"] { border: 1px solid var(--qf-outline); border-radius: 8px; overflow: hidden; }
+        [data-testid="stDataFrame"] { background: var(--qf-low) !important; border: 1px solid var(--qf-outline); border-radius: 8px; overflow: hidden; }
 
         [data-baseweb="select"] > div, [data-baseweb="input"] > div,
         [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea {
@@ -138,7 +158,8 @@ def inject_global_styles() -> None:
         [data-baseweb="select"] > div:focus-within, [data-baseweb="input"] > div:focus-within,
         [data-testid="stTextInput"] input:focus, [data-testid="stTextArea"] textarea:focus { border-color: var(--qf-amber) !important; box-shadow: 0 0 0 1px var(--qf-amber) !important; }
         [data-testid="stRadio"] > div { gap: 10px; }
-        [data-testid="stRadio"] label { min-height: 48px; padding: 10px 13px; border: 1px solid var(--qf-outline); border-radius: 8px; background: rgba(11,13,19,.82); transition: border-color 120ms ease,background 120ms ease,transform 120ms ease; }
+        [data-testid="stRadio"] label { min-height: 48px; padding: 10px 13px; border: 1px solid var(--qf-outline); border-radius: 8px; background: rgba(24,26,32,.78) !important; color: var(--qf-text) !important; transition: border-color 120ms ease,background 120ms ease,transform 120ms ease; }
+        [data-testid="stRadio"] label * { color: var(--qf-text) !important; }
         [data-testid="stRadio"] label:hover { border-color: rgba(255,119,0,.65); transform: translateY(-1px); }
         [data-testid="stRadio"] label:has(input:checked) { border-color: #FF7700; background: rgba(43,20,6,.82); box-shadow: 0 0 18px rgba(255,106,0,.14); }
         [data-testid="stSlider"] [role="slider"] { background: var(--qf-amber-container) !important; border-color: var(--qf-amber) !important; }
@@ -168,12 +189,13 @@ def inject_global_styles() -> None:
         [data-testid="stPageLink"] a { width: 100%; justify-content: flex-start; margin: 3px 0; background: transparent !important; border-color: transparent !important; color: var(--qf-muted) !important; }
         [data-testid="stPageLink"] a[aria-current="page"] { background: var(--qf-high) !important; border-color: var(--qf-outline) !important; color: var(--qf-amber) !important; }
         button[kind="secondary"]:hover, [data-testid="stBaseButton-secondary"]:hover { background: var(--qf-highest) !important; }
-        [data-baseweb="tab-list"] { background: rgba(5,6,9,.84); border: 1px solid var(--qf-outline); border-radius: 9px; padding: 4px; gap: 4px; }
+        [data-baseweb="tab-list"] { background: var(--qf-low); border: 1px solid rgba(255,119,0,.24); border-radius: 9px; padding: 4px; gap: 4px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
         [data-baseweb="tab"] { color: var(--qf-muted); border-radius: 6px; }
-        [data-baseweb="tab"][aria-selected="true"] { color: #FFB300 !important; background: var(--qf-high); box-shadow: inset 0 0 0 1px rgba(255,119,0,.44),0 0 14px rgba(255,69,0,.12); }
+        [data-baseweb="tab"][aria-selected="true"] { color: #FFB300 !important; background: rgba(48,22,7,.72); box-shadow: inset 0 0 0 1px rgba(255,119,0,.55),0 0 14px rgba(255,69,0,.16); }
         [data-testid="stProgress"] [role="progressbar"] > div { background: linear-gradient(90deg,#FF4500,#FF7700 45%,#FFB300 75%,#FF4500) !important; background-size: 200% 100% !important; animation: qfLavaFlow 3s linear infinite; box-shadow: 0 0 12px rgba(255,119,0,.45); }
         [data-testid="stCode"] { background: var(--qf-lowest) !important; border-radius: 0 0 10px 10px; }
-        [data-testid="stAlert"] { border-radius: 8px; }
+        [data-testid="stAlert"] { background: var(--qf-low) !important; border-radius: 8px; }
+        [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"] { background: var(--qf-low) !important; }
         a { color: var(--qf-blue); }
 
         @media (max-width: 760px) {
@@ -185,6 +207,7 @@ def inject_global_styles() -> None:
         }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; }
+          .qf-lava-canvas { display: none; }
         }
         </style>""",
         unsafe_allow_html=True,
@@ -202,7 +225,7 @@ def render_page_header(eyebrow: str, title: str, description: str) -> None:
     )
 
 
-def render_attempt_review(attempt_id: int) -> None:
+def render_attempt_review(attempt_id: int, card_prefix: str = "review") -> None:
     attempt, questions = load_attempt_review(attempt_id)
     if not attempt:
         st.error("Attempt could not be found.")
@@ -230,7 +253,10 @@ def render_attempt_review(attempt_id: int) -> None:
         )
         correct = question[f"option_{question['correct_option'].lower()}"]
         is_correct = chosen_option == question["correct_option"]
-        with st.container(border=True):
+        with st.container(
+            border=True,
+            key=f"qf_card_{card_prefix}_answer_{attempt_id}_{index}",
+        ):
             st.caption(f"TRIAL NODE {index:02d} · {'CORRECT' if is_correct else 'REVIEW'}")
             st.markdown(f"### {question['question_text']}")
             st.write(f"Your answer: {chosen}")

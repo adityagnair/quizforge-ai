@@ -25,7 +25,13 @@ st.markdown(
 )
 
 dashboard_tab, builder_tab, session_tab, results_tab, history_tab = st.tabs(
-    ["Dashboard", "FORGE QUIZ", "ACTIVE TRIAL", "RESULTS", "ARCHIVE & HISTORY"]
+    [
+        ":material/dashboard: Dashboard",
+        ":material/local_fire_department: Forge quiz",
+        ":material/bolt: Active trial",
+        ":material/analytics: Results",
+        ":material/inventory_2: Archive & history",
+    ]
 )
 with dashboard_tab:
     dashboard.render()

@@ -93,106 +93,120 @@ def render():
         f"answer_{selected_quiz_id}_{question['question_id']}" for question in questions
     ]
     answered_count = sum(bool(st.session_state.get(key)) for key in answer_keys)
-    status_col, progress_col = st.columns([1, 3], vertical_alignment="center")
-    status_col.metric(
-        "Forge map",
-        f"{answered_count} / {len(questions)}",
-        f"{len(questions) - answered_count} remaining",
-        delta_color="off",
-    )
-    progress_col.progress(
+    st.progress(
         answered_count / len(questions),
-        text=f"TRIAL COMPLETION · NODE {question_index + 1:02d} / {len(questions):02d}",
+        text=f"TRIAL COMPLETION · {answered_count:02d} OF {len(questions):02d} ANSWERED",
     )
-    for row_start in range(0, len(questions), 5):
-        row_end = min(row_start + 5, len(questions))
-        map_cols = st.columns(row_end - row_start, gap="small")
-        for col_index, map_index in enumerate(range(row_start, row_end)):
-            question = questions[map_index]
-            is_answered = bool(st.session_state.get(answer_keys[map_index]))
-            map_icon = (
-                ":material/radio_button_checked:"
-                if map_index == question_index
-                else ":material/check_circle:"
-                if is_answered
-                else ":material/radio_button_unchecked:"
-            )
-            if map_cols[col_index].button(
-                f"{map_index + 1:02d}",
-                icon=map_icon,
-                key=f"forge_map_{selected_quiz_id}_{question['question_id']}",
-                width="stretch",
+    question_col, map_col = st.columns([8, 4], gap="large")
+    with question_col:
+        if view_mode == "All questions together":
+            for index, question in enumerate(questions, 1):
+                with st.container(
+                    border=True,
+                    key=f"qf_card_session_question_{selected_quiz_id}_{question['question_id']}",
+                ):
+                    st.caption(f"TRIAL NODE {index:02d} / {len(questions):02d}")
+                    st.markdown(f"### {question['question_text']}")
+                    st.radio(
+                        f"Answer for question {index}",
+                        ["A", "B", "C", "D"],
+                        index=None,
+                        format_func=lambda option, row=question: question_label(row, option),
+                        key=f"answer_{selected_quiz_id}_{question['question_id']}",
+                        label_visibility="collapsed",
+                    )
+        else:
+            st.caption(f"QUESTION {question_index + 1} OF {len(questions)}")
+            question = questions[question_index]
+            with st.container(
+                border=True,
+                key=f"qf_card_session_question_{selected_quiz_id}_{question['question_id']}",
             ):
-                st.session_state[question_index_key] = map_index
-                st.rerun()
-
-    if view_mode == "All questions together":
-        for index, question in enumerate(questions, 1):
-            with st.container(border=True):
-                st.markdown(f"**{index}. {question['question_text']}**")
+                st.caption(f"TRIAL NODE {question_index + 1:02d} / {len(questions):02d}")
+                st.markdown(f"### {question['question_text']}")
                 st.radio(
-                    f"Answer for question {index}",
+                    "Answer options",
                     ["A", "B", "C", "D"],
                     index=None,
-                    format_func=lambda option, row=question: question_label(row, option),
+                    format_func=lambda option: question_label(question, option),
                     key=f"answer_{selected_quiz_id}_{question['question_id']}",
                     label_visibility="collapsed",
                 )
-    else:
-        st.caption(f"QUESTION {question_index + 1} OF {len(questions)}")
-        question = questions[question_index]
-        with st.container(border=True):
-            st.caption(f"TRIAL NODE {question_index + 1:02d} / {len(questions):02d}")
-            st.markdown(f"### {question['question_text']}")
-            st.radio(
-                "Answer options",
-                ["A", "B", "C", "D"],
-                index=None,
-                format_func=lambda option: question_label(question, option),
-                key=f"answer_{selected_quiz_id}_{question['question_id']}",
-                label_visibility="collapsed",
+
+            previous_col, next_col = st.columns(2)
+            with previous_col:
+                if st.button(
+                    "Previous",
+                    icon=":material/arrow_back:",
+                    disabled=question_index == 0,
+                    key=f"previous_{selected_quiz_id}",
+                ):
+                    st.session_state[question_index_key] = question_index - 1
+                    st.rerun()
+            with next_col:
+                if st.button(
+                    "Next question",
+                    icon=":material/arrow_forward:",
+                    disabled=question_index >= len(questions) - 1,
+                    key=f"next_{selected_quiz_id}",
+                ):
+                    st.session_state[question_index_key] = question_index + 1
+                    st.rerun()
+
+    with map_col:
+        with st.container(
+            border=True,
+            key=f"qf_card_session_map_{selected_quiz_id}",
+        ):
+            st.subheader("Forge map")
+            st.caption(f"{answered_count} / {len(questions)} ANSWERED")
+            for row_start in range(0, len(questions), 5):
+                row_end = min(row_start + 5, len(questions))
+                map_cols = st.columns(row_end - row_start, gap="small")
+                for col_index, map_index in enumerate(range(row_start, row_end)):
+                    question = questions[map_index]
+                    is_answered = bool(st.session_state.get(answer_keys[map_index]))
+                    map_icon = (
+                        ":material/radio_button_checked:"
+                        if map_index == question_index
+                        else ":material/check_circle:"
+                        if is_answered
+                        else ":material/radio_button_unchecked:"
+                    )
+                    if map_cols[col_index].button(
+                        f"{map_index + 1:02d}",
+                        icon=map_icon,
+                        key=f"forge_map_{selected_quiz_id}_{question['question_id']}",
+                        width="stretch",
+                    ):
+                        st.session_state[question_index_key] = map_index
+                        st.rerun()
+
+            st.metric(
+                "Remaining",
+                len(questions) - answered_count,
+                delta_color="off",
             )
-
-        previous_col, next_col = st.columns(2)
-        with previous_col:
+            st.text_input(
+                "Student name",
+                placeholder="Enter a name to save this attempt",
+                max_chars=60,
+                key="session_student_name",
+            )
             if st.button(
-                "Previous",
-                icon=":material/arrow_back:",
-                disabled=question_index == 0,
-                key=f"previous_{selected_quiz_id}",
+                "Submit trial",
+                type="primary",
+                icon=":material/check_circle:",
+                key=f"submit_quiz_{selected_quiz_id}",
+                width="stretch",
             ):
-                st.session_state[question_index_key] = question_index - 1
-                st.rerun()
-        with next_col:
-            if st.button(
-                "Next question",
-                icon=":material/arrow_forward:",
-                disabled=question_index >= len(questions) - 1,
-                key=f"next_{selected_quiz_id}",
-            ):
-                st.session_state[question_index_key] = question_index + 1
-                st.rerun()
-
-    st.text_input(
-        "Student name",
-        placeholder="Enter a name to save this attempt",
-        max_chars=60,
-        key="session_student_name",
-    )
-    if st.button(
-        "SUBMIT TRIAL",
-        type="primary",
-        icon=":material/check_circle:",
-        key=f"submit_quiz_{selected_quiz_id}",
-        width="stretch",
-    ):
-        attempt_id = submit_quiz(
-            int(selected_quiz_id),
-            questions,
-            st.session_state.get("session_student_name", ""),
-        )
-        if attempt_id is not None:
-            st.session_state["submitted_attempt_id"] = attempt_id
+                attempt_id = submit_quiz(
+                    int(selected_quiz_id),
+                    questions,
+                    st.session_state.get("session_student_name", ""),
+                )
+                if attempt_id is not None:
+                    st.session_state["submitted_attempt_id"] = attempt_id
 
     attempt_id = st.session_state.get("submitted_attempt_id")
     attempt = load_attempt(int(attempt_id)) if attempt_id else None
@@ -202,4 +216,4 @@ def render():
             f"{attempt['percentage']:.0f}%",
             title="Quiz submitted",
         )
-        render_attempt_review(int(attempt_id))
+        render_attempt_review(int(attempt_id), card_prefix="session")
