@@ -1,0 +1,12 @@
+.git/
+.venv/
+.venv-gateway/
+__pycache__/
+**/__pycache__/
+.env
+.env.*
+.streamlit/secrets.toml
+quiz_app.db
+nvidia_gateway/
+submission/
+tests/
