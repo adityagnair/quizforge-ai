@@ -23,7 +23,10 @@ class AppWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             app_path = Path(__file__).parents[1] / "app.py"
             db_path = Path(directory) / "quiz_app.db"
-            with patch.dict(os.environ, {"QUIZ_DB_PATH": str(db_path)}):
+            with patch.dict(
+                os.environ,
+                {"QUIZ_DB_PATH": str(db_path), "QUIZ_SEED_SAMPLES": "0"},
+            ):
                 initialize_db()
                 app = AppTest.from_file(str(app_path)).run(timeout=10)
                 self.assertEqual(len(app.exception), 0)
@@ -58,10 +61,12 @@ class AppWorkflowTests(unittest.TestCase):
                 _, stored_questions = load_quiz(quiz_id)
                 # AppTest does not support st.navigation page switching in this installed version,
                 # so exercise the same submission and review services directly.
-                answers = {
-                    str(question["question_id"]): ("B" if index == 1 else "A")
-                    for index, question in enumerate(stored_questions)
-                }
+                answers = {}
+                for index, question in enumerate(stored_questions):
+                    selected = question["correct_option"]
+                    if index == 0:
+                        selected = "A" if selected != "A" else "B"
+                    answers[str(question["question_id"])] = selected
                 correct = sum(
                     answers[str(question["question_id"])] == question["correct_option"]
                     for question in stored_questions

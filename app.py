@@ -1,7 +1,10 @@
 """Single-page Streamlit entry point for QuizForge AI."""
 
+import os
+
 import streamlit as st
 
+from backend import sample_data
 from backend.database import get_dashboard_stats, initialize_db
 from frontend import components
 from frontend.app_pages import dashboard, history_review, quiz_builder, quiz_session, results
@@ -12,6 +15,14 @@ components.inject_global_styles()
 initialize_db()
 
 stats = get_dashboard_stats()
+if (
+    os.environ.get("QUIZ_SEED_SAMPLES", "1") == "1"
+    and stats["quiz_count"] == 0
+    and stats["attempt_count"] == 0
+):
+    sample_data.main()
+    stats = get_dashboard_stats()
+
 st.markdown(
     '<header class="qf-appbar">'
     '<div class="qf-brand"><div class="qf-brand-mark">'

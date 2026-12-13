@@ -2,7 +2,7 @@
 
 import sqlite3
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from backend.database import DB_PATH
@@ -47,6 +47,16 @@ BANK = {
         ("Why validate an LLM's JSON response?", "Generated output may not match the required schema", "JSON cannot contain text", "Models only return numbers", "Validation changes model weights", "A", "Validation catches missing, malformed, or out-of-range fields before use."),
     ],
 }
+
+# Deterministic, fictional history to make the dashboard and review flow useful
+# on a fresh install. The day offsets keep the records visibly in the past.
+SAMPLE_SUBMISSIONS = [
+    ("Python basics", "Medium", "Demo learner - Aarav", 2, (1,)),
+    ("SQL fundamentals", "Easy", "Demo learner - Mira", 4, (0, 3)),
+    ("Data Structures", "Medium", "Demo learner - Dev", 6, (2,)),
+    ("Operating Systems", "Easy", "Demo learner - Isha", 8, (0, 1, 4)),
+    ("LLM Fundamentals", "Medium", "Demo learner - Rohan", 10, ()),
+]
 
 
 def main() -> None:
@@ -116,6 +126,36 @@ def main() -> None:
         conn.execute(
             "INSERT INTO attempts(quiz_id, student_name, answers_json, correct_count, total_count, percentage, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (demo_quiz[0], "Sample Learner", json.dumps(correct_answers), total, total, 100.0, stamp),
+        )
+
+    for subject, difficulty, learner, days_ago, missed_indexes in SAMPLE_SUBMISSIONS:
+        quiz = conn.execute(
+            "SELECT quiz_id FROM quizzes WHERE subject=? AND difficulty=? ORDER BY quiz_id LIMIT 1",
+            (subject, difficulty),
+        ).fetchone()
+        if not quiz or conn.execute(
+            "SELECT 1 FROM attempts WHERE quiz_id=? AND student_name=? LIMIT 1",
+            (quiz[0], learner),
+        ).fetchone():
+            continue
+        questions = conn.execute(
+            "SELECT question_id, correct_option FROM questions WHERE quiz_id=? ORDER BY question_id",
+            (quiz[0],),
+        ).fetchall()
+        answers = {}
+        for index, question in enumerate(questions):
+            correct_option = question[1]
+            answers[str(question[0])] = (
+                "A" if correct_option != "A" else "B"
+            ) if index in missed_indexes else correct_option
+        total = len(questions)
+        correct = sum(
+            answers[str(question[0])] == question[1] for question in questions
+        )
+        submitted_at = (datetime.now().astimezone() - timedelta(days=days_ago)).isoformat(timespec="seconds")
+        conn.execute(
+            "INSERT INTO attempts(quiz_id, student_name, answers_json, correct_count, total_count, percentage, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (quiz[0], learner, json.dumps(answers), correct, total, round(correct / total * 100, 2), submitted_at),
         )
     conn.commit()
     totals = conn.execute("SELECT COUNT(*) AS quizzes, (SELECT COUNT(*) FROM questions) AS questions FROM quizzes").fetchone()

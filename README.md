@@ -48,7 +48,7 @@ Open the local URL printed by Streamlit (usually `http://localhost:8501`). On Wi
 
 ### Mock mode (offline)
 
-Mock mode needs no network connection or API key and is labelled in the app. Its questions are generic demonstration prompts, not subject-specific teaching content. Use the sample-data script for subject-specific examples.
+Mock mode needs no network connection or API key and is labelled in the app. It uses a fixed bank of factual questions for Python basics, SQL fundamentals, Data Structures, Operating Systems, and LLM Fundamentals. Custom subjects require AI mode and a configured provider key.
 
 ### AI mode (optional)
 
@@ -66,13 +66,17 @@ The API key is required for AI mode. `OPENAI_MODEL` defaults to `gpt-4o-mini`; `
 
 ## Load sample data
 
-To create the assessment's sample set, stop the app if it is running and execute:
+On a fresh database, the app loads its sample dataset at startup so the dashboard and history pages have previous attempts to demonstrate. The data contains 10 sample quizzes (five subjects at both difficulty levels, five questions each) and six fictional submissions with varied scores and dates. Sample learner names are prefixed with `Demo`.
+
+To load the same dataset manually, stop the app if it is running and execute:
 
 ```powershell
 python seed_samples.py
 ```
 
-This creates 10 sample quizzes: five subjects at both Easy and Medium difficulty, with five questions per quiz (50 questions total). It also creates one fictional **Sample Learner** attempt so the review screen has an example. The script skips existing subject/difficulty pairs and avoids adding the demo attempt more than once. Restart Streamlit to see the samples.
+This creates 10 sample quizzes: five subjects at both Easy and Medium difficulty, with five questions per quiz (50 questions total). It also creates one fictional **Sample Learner** perfect attempt and five dated **Demo** submissions with varied scores. The script skips existing subject/difficulty pairs and existing demo attempts, so it is safe to rerun. Restart Streamlit to see the samples.
+
+Set `QUIZ_SEED_SAMPLES=0` before launching Streamlit to disable automatic sample loading on a fresh database.
 
 Sample subjects:
 
@@ -135,7 +139,7 @@ git push
 
 ## Limitations and future improvements
 
-- Mock mode uses generic prompts and is intended for offline demonstrations; use the sample bank or a configured AI provider for more relevant question content.
+- The offline bank covers the five built-in subjects; use a configured AI provider for a custom subject or for topic-specific question generation.
 - Model-generated questions can be incorrect or ambiguous even when their JSON structure passes validation.
 - The sample app has no authentication and student names/results should be treated as demonstration data, not sensitive production records.
 - Possible improvements include instructor-managed question banks, exports, authentication, and richer question-level validation feedback.
